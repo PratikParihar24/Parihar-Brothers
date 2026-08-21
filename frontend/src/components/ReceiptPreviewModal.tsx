@@ -108,41 +108,53 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
         </div>
       )}
 
-      {/* Top Navbar — cleanly placed with generous top spacing */}
+      {/* Top Navbar — cleanly placed with generous top spacing and soft neumorphism */}
       <div className="w-full max-w-sm mx-auto mb-4 flex items-center justify-between px-1">
-        <NeuButton
-          variant="neutral"
-          radius="full"
-          className="flex items-center gap-1.5 text-xs font-bold px-4 py-2"
+        <button
+          type="button"
           onClick={onClose}
+          className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full transition-all active:scale-95 text-slate-200 hover:text-white"
+          style={{
+            backgroundColor: '#1e293b',
+            boxShadow: '3px 3px 6px #0f172a, -2px -2px 5px rgba(255,255,255,0.06)',
+            border: '1px solid rgba(255,255,255,0.08)',
+          }}
         >
           <ArrowLeft size={14} />
           <span>Back to Cart</span>
-        </NeuButton>
+        </button>
 
         {/* Action Icons (Download & Share) */}
         <div className="flex items-center gap-2 relative">
-          <NeuButton
-            variant="neutral"
-            radius="full"
-            className="w-9 h-9 p-0 text-[var(--text-primary)]"
+          <button
+            type="button"
             onClick={handleDownload}
             disabled={isExporting}
+            className="w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 text-slate-200 hover:text-white"
+            style={{
+              backgroundColor: '#1e293b',
+              boxShadow: '3px 3px 6px #0f172a, -2px -2px 5px rgba(255,255,255,0.06)',
+              border: '1px solid rgba(255,255,255,0.08)',
+            }}
             title="Download PDF"
           >
-            <Download size={15} className="text-[var(--accent-primary)]" />
-          </NeuButton>
+            <Download size={15} className="text-blue-400" />
+          </button>
 
-          <NeuButton
-            variant="neutral"
-            radius="full"
-            className="w-9 h-9 p-0 text-[var(--text-primary)]"
+          <button
+            type="button"
             onClick={() => setShowShareMenu((v) => !v)}
             disabled={isExporting}
+            className="w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 text-slate-200 hover:text-white"
+            style={{
+              backgroundColor: '#1e293b',
+              boxShadow: '3px 3px 6px #0f172a, -2px -2px 5px rgba(255,255,255,0.06)',
+              border: '1px solid rgba(255,255,255,0.08)',
+            }}
             title="Share Options"
           >
-            <Share2 size={15} className="text-[var(--accent-success)]" />
-          </NeuButton>
+            <Share2 size={15} className="text-emerald-400" />
+          </button>
 
           {/* Share Options Popup Menu */}
           {showShareMenu && (

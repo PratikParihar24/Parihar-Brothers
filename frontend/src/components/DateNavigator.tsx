@@ -15,9 +15,10 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
   const currentDate = parseLocalDate(selectedDate);
   const todayStr = formatLocalDate(new Date());
 
-  // Generate 21 days: past 14 + today + next 6
+  // Fixed 6-day window with the selected date centered:
+  // -2, -1, 0 (selected/center), +1, +2, +3 = total 6 days
   const days = [];
-  for (let i = -14; i <= 6; i++) {
+  for (let i = -2; i <= 3; i++) {
     const d = new Date(currentDate);
     d.setDate(d.getDate() + i);
     const dateStr = formatLocalDate(d);
@@ -39,11 +40,11 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
   const isNotToday = selectedDate !== todayStr;
 
   return (
-    <div className="w-full my-2">
-      {/* Strip row: calendar icon left + day tiles */}
-      <div className="flex items-center gap-2">
-        {/* Calendar Icon Button — left aligned */}
-        <div className="relative flex-shrink-0">
+    <div className="w-full my-2 select-none">
+      {/* Strip row: calendar icon on left + fixed 6-day grid (no horizontal scrollbar) */}
+      <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Calendar Icon Button */}
+        <div className="relative shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -58,16 +59,10 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
               backgroundColor: 'var(--surface-base)',
               boxShadow: isNotToday ? 'var(--shadow-pressed)' : 'var(--shadow-raised)',
             }}
-            title="Pick a date"
+            title="Pick a date from calendar"
             aria-label="Open date picker"
           >
             <Calendar size={15} className="text-[var(--accent-primary)]" />
-            {isNotToday && (
-              <span
-                className="absolute inset-0 rounded-full animate-pulse pointer-events-none"
-                style={{ boxShadow: '0 0 0 2px var(--accent-primary)' }}
-              />
-            )}
           </button>
 
           {/* Hidden native date picker */}
@@ -82,35 +77,32 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
           />
         </div>
 
-        {/* Horizontal 7-day Strip — scrollable */}
-        <div
-          className="flex-1 flex items-stretch gap-1.5 overflow-x-auto pb-1 no-scrollbar"
-          style={{ scrollSnapType: 'x mandatory' }}
-        >
+        {/* Fixed 6-column Grid — completely fits the row without scrolling */}
+        <div className="flex-1 grid grid-cols-6 gap-1 sm:gap-1.5">
           {days.map((d) => (
             <button
               key={d.dateStr}
               type="button"
               onClick={() => onSelectDate(d.dateStr)}
-              className={`flex-shrink-0 w-[42px] py-2 px-1 rounded-[var(--radius-sm)] flex flex-col items-center justify-center transition-all duration-[var(--transition-fast)] cursor-pointer select-none ${d.isSelected
-                  ? 'text-[var(--accent-primary)] font-bold scale-[1.05]'
+              className={`py-2 px-0.5 rounded-[var(--radius-sm)] flex flex-col items-center justify-center transition-all duration-[var(--transition-fast)] cursor-pointer select-none ${
+                d.isSelected
+                  ? 'text-[var(--accent-primary)] font-bold'
                   : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
+              }`}
               style={{
-                scrollSnapAlign: 'center',
                 backgroundColor: 'var(--surface-base)',
                 boxShadow: d.isSelected ? 'var(--shadow-pressed)' : 'var(--shadow-subtle)',
                 border: d.isSelected
                   ? '1.5px solid var(--accent-primary)'
                   : d.isToday
-                    ? '1px dashed var(--accent-primary)'
-                    : '1px solid transparent',
+                  ? '1px dashed var(--accent-primary)'
+                  : '1.5px solid transparent',
               }}
             >
               <span className="text-[8px] font-extrabold uppercase tracking-tight leading-none">
                 {d.weekday}
               </span>
-              <span className="text-sm font-extrabold mt-0.5 leading-none">
+              <span className="text-xs sm:text-sm font-extrabold mt-0.5 leading-none">
                 {d.dayNum}
               </span>
               {d.dayNum === 1 && (
@@ -126,7 +118,7 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
         </div>
       </div>
 
-      {/* "Back to Today" pill */}
+      {/* "Back to Today" pill if navigated away */}
       {isNotToday && (
         <div className="flex justify-center mt-1.5">
           <button

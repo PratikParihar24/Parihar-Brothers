@@ -87,7 +87,7 @@ export const DailyScreen: React.FC = () => {
 
   const scrollContainer = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
     if (ref.current) {
-      const scrollAmount = direction === 'left' ? -180 : 180;
+      const scrollAmount = direction === 'left' ? -160 : 160;
       ref.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
     }
   };
@@ -168,7 +168,7 @@ export const DailyScreen: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col pb-28 max-w-lg mx-auto w-full px-4 animate-fade-in">
-      <AppHeader title="Daily Business" subtitle="Sales, Expenses & Balance Ledger" />
+      <AppHeader title="Daily Business" />
 
       {/* Floating Toast Notification on Bottom Center */}
       {toastMessage && (
@@ -184,7 +184,7 @@ export const DailyScreen: React.FC = () => {
         </div>
       )}
 
-      {/* Compact Date Navigator */}
+      {/* 6-Day Centered Date Navigator */}
       <DateNavigator
         selectedDate={selectedDate}
         onSelectDate={(dateStr) => setSelectedDate(dateStr)}
@@ -213,9 +213,9 @@ export const DailyScreen: React.FC = () => {
         </NeuButton>
       </div>
 
-      {/* Section 1: Sales Entries — Horizontally scrollable tiles with slide buttons */}
+      {/* Section 1: Sales Entries */}
       <div className="mt-1">
-        {/* Header with Zoom & Collapse */}
+        {/* Header with Zoom & Scroll Controls */}
         <div className="w-full flex items-center justify-between px-1 mb-2">
           <div className="flex items-center gap-2">
             <button
@@ -234,10 +234,32 @@ export const DailyScreen: React.FC = () => {
                 type="button"
                 onClick={() => setZoomView('sale')}
                 className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
-                title="View all sales full-screen"
+                title="View all sales in full grid"
               >
                 <Maximize2 size={12} />
               </button>
+            )}
+
+            {/* Subtle < > Navigation Arrows in Header to avoid card clipping */}
+            {salesList.length > 3 && !salesCollapsed && (
+              <div className="flex items-center gap-1 ml-1">
+                <button
+                  type="button"
+                  onClick={() => scrollContainer(salesScrollRef, 'left')}
+                  className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
+                  title="Scroll Left"
+                >
+                  <ChevronLeft size={12} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollContainer(salesScrollRef, 'right')}
+                  className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
+                  title="Scroll Right"
+                >
+                  <ChevronRight size={12} />
+                </button>
+              </div>
             )}
           </div>
 
@@ -256,60 +278,34 @@ export const DailyScreen: React.FC = () => {
               <p className="text-xs font-medium">No sales recorded for this date.</p>
             </NeuSurface>
           ) : (
-            <div className="relative flex items-center group">
-              {/* Left scroll arrow */}
-              {salesList.length > 3 && (
-                <button
-                  type="button"
-                  onClick={() => scrollContainer(salesScrollRef, 'left')}
-                  className="absolute left-0 z-10 -translate-x-1 w-6 h-6 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-raised)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  title="Scroll Left"
+            /* Horizontally scrollable tiles container with uniform card widths */
+            <div
+              ref={salesScrollRef}
+              className="flex gap-2 overflow-x-auto pb-1 px-0.5 no-scrollbar"
+              style={{ scrollSnapType: 'x mandatory' }}
+            >
+              {salesList.map((sale) => (
+                <div
+                  key={sale.id}
+                  className="flex-shrink-0 w-[110px] sm:w-[120px]"
+                  style={{ scrollSnapAlign: 'start' }}
                 >
-                  <ChevronLeft size={14} />
-                </button>
-              )}
-
-              {/* Horizontally scrollable tiles container */}
-              <div
-                ref={salesScrollRef}
-                className="flex-1 flex gap-2 overflow-x-auto pb-1 px-1 no-scrollbar"
-                style={{ scrollSnapType: 'x mandatory' }}
-              >
-                {salesList.map((sale) => (
-                  <div
-                    key={sale.id}
-                    className="flex-shrink-0 w-[calc(33.33%-6px)]"
-                    style={{ scrollSnapAlign: 'start', minWidth: '102px', maxWidth: '130px' }}
-                  >
-                    <EntryRow
-                      type="sale"
-                      entry={sale}
-                      variant="tile"
-                      onEdit={(entry) => handleOpenEdit('sale', entry)}
-                    />
-                  </div>
-                ))}
-              </div>
-
-              {/* Right scroll arrow */}
-              {salesList.length > 3 && (
-                <button
-                  type="button"
-                  onClick={() => scrollContainer(salesScrollRef, 'right')}
-                  className="absolute right-0 z-10 translate-x-1 w-6 h-6 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-raised)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  title="Scroll Right"
-                >
-                  <ChevronRight size={14} />
-                </button>
-              )}
+                  <EntryRow
+                    type="sale"
+                    entry={sale}
+                    variant="tile"
+                    onEdit={(entry) => handleOpenEdit('sale', entry)}
+                  />
+                </div>
+              ))}
             </div>
           )
         )}
       </div>
 
-      {/* Section 2: Expense Entries — Horizontally scrollable tiles with slide buttons */}
+      {/* Section 2: Expense Entries */}
       <div className="mt-4">
-        {/* Header with Zoom & Collapse */}
+        {/* Header with Zoom & Scroll Controls */}
         <div className="w-full flex items-center justify-between px-1 mb-2">
           <div className="flex items-center gap-2">
             <button
@@ -328,10 +324,32 @@ export const DailyScreen: React.FC = () => {
                 type="button"
                 onClick={() => setZoomView('expense')}
                 className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent-danger)] transition-colors"
-                title="View all expenses full-screen"
+                title="View all expenses in full grid"
               >
                 <Maximize2 size={12} />
               </button>
+            )}
+
+            {/* Subtle < > Navigation Arrows in Header */}
+            {expensesList.length > 3 && !expensesCollapsed && (
+              <div className="flex items-center gap-1 ml-1">
+                <button
+                  type="button"
+                  onClick={() => scrollContainer(expensesScrollRef, 'left')}
+                  className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
+                  title="Scroll Left"
+                >
+                  <ChevronLeft size={12} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollContainer(expensesScrollRef, 'right')}
+                  className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
+                  title="Scroll Right"
+                >
+                  <ChevronRight size={12} />
+                </button>
+              </div>
             )}
           </div>
 
@@ -350,58 +368,31 @@ export const DailyScreen: React.FC = () => {
               <p className="text-xs font-medium">No expenses recorded for this date.</p>
             </NeuSurface>
           ) : (
-            <div className="relative flex items-center group">
-              {/* Left scroll arrow */}
-              {expensesList.length > 3 && (
-                <button
-                  type="button"
-                  onClick={() => scrollContainer(expensesScrollRef, 'left')}
-                  className="absolute left-0 z-10 -translate-x-1 w-6 h-6 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-raised)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  title="Scroll Left"
+            <div
+              ref={expensesScrollRef}
+              className="flex gap-2 overflow-x-auto pb-1 px-0.5 no-scrollbar"
+              style={{ scrollSnapType: 'x mandatory' }}
+            >
+              {expensesList.map((expense) => (
+                <div
+                  key={expense.id}
+                  className="flex-shrink-0 w-[110px] sm:w-[120px]"
+                  style={{ scrollSnapAlign: 'start' }}
                 >
-                  <ChevronLeft size={14} />
-                </button>
-              )}
-
-              {/* Horizontally scrollable tiles container for expenses */}
-              <div
-                ref={expensesScrollRef}
-                className="flex-1 flex gap-2 overflow-x-auto pb-1 px-1 no-scrollbar"
-                style={{ scrollSnapType: 'x mandatory' }}
-              >
-                {expensesList.map((expense) => (
-                  <div
-                    key={expense.id}
-                    className="flex-shrink-0 w-[calc(33.33%-6px)]"
-                    style={{ scrollSnapAlign: 'start', minWidth: '102px', maxWidth: '130px' }}
-                  >
-                    <EntryRow
-                      type="expense"
-                      entry={expense}
-                      variant="tile"
-                      onEdit={(entry) => handleOpenEdit('expense', entry)}
-                    />
-                  </div>
-                ))}
-              </div>
-
-              {/* Right scroll arrow */}
-              {expensesList.length > 3 && (
-                <button
-                  type="button"
-                  onClick={() => scrollContainer(expensesScrollRef, 'right')}
-                  className="absolute right-0 z-10 translate-x-1 w-6 h-6 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-raised)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  title="Scroll Right"
-                >
-                  <ChevronRight size={14} />
-                </button>
-              )}
+                  <EntryRow
+                    type="expense"
+                    entry={expense}
+                    variant="tile"
+                    onEdit={(entry) => handleOpenEdit('expense', entry)}
+                  />
+                </div>
+              ))}
             </div>
           )
         )}
       </div>
 
-      {/* ── Balance Summary Card (Shown as the Revenue calculation block) ── */}
+      {/* ── Balance Summary Card ── */}
       <div className="mt-5 mb-2">
         <NeuSurface
           variant="raised-lg"
@@ -465,10 +456,10 @@ export const DailyScreen: React.FC = () => {
         </NeuSurface>
       </div>
 
-      {/* ── Fullscreen Zoom Detail Modal for Sales / Expenses ── */}
+      {/* ── Fullscreen Zoom Detail Modal for Sales / Expenses (Grid of 3-4 Box Cards per row) ── */}
       {zoomView && (
         <div className="fixed inset-0 z-50 flex flex-col bg-[var(--surface-base)] p-4 animate-fade-in overflow-y-auto">
-          <div className="max-w-md mx-auto w-full flex-1 flex flex-col pb-6">
+          <div className="max-w-lg mx-auto w-full flex-1 flex flex-col pb-6">
             {/* Modal Header */}
             <div className="flex items-center justify-between py-2 border-b border-black/5 dark:border-white/5 mb-3">
               <div className="flex items-center gap-2">
@@ -505,19 +496,20 @@ export const DailyScreen: React.FC = () => {
               </span>
             </NeuSurface>
 
-            {/* List items in full detail */}
-            <div className="flex-1 space-y-2 overflow-y-auto">
+            {/* 3-Column Grid of matching Tile Box Cards */}
+            <div className="flex-1 grid grid-cols-3 gap-2 overflow-y-auto pr-0.5 pb-2 auto-rows-max">
               {(zoomView === 'sale' ? salesList : expensesList).map((entry) => (
-                <EntryRow
-                  key={entry.id}
-                  type={zoomView}
-                  entry={entry}
-                  variant="row"
-                  onEdit={(item) => {
-                    setZoomView(null);
-                    handleOpenEdit(zoomView, item);
-                  }}
-                />
+                <div key={entry.id} className="min-w-0">
+                  <EntryRow
+                    type={zoomView}
+                    entry={entry}
+                    variant="tile"
+                    onEdit={(item) => {
+                      setZoomView(null);
+                      handleOpenEdit(zoomView, item);
+                    }}
+                  />
+                </div>
               ))}
             </div>
 
