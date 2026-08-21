@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LoginScreen } from './pages/LoginScreen';
@@ -7,7 +7,10 @@ import { CartScreen } from './pages/CartScreen';
 import { DailyScreen } from './pages/DailyScreen';
 import { ManageScreen } from './pages/ManageScreen';
 import { BottomNav } from './components/BottomNav';
+import { OfflineNotificationBar } from './components/OfflineNotificationBar';
+import { ToastProvider } from './context/ToastContext';
 import { getAuthToken } from './api/client';
+import { syncEngine } from './services/sync';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -75,17 +78,29 @@ const AppLayout: React.FC = () => {
           <Route path="*" element={<Navigate to="/products" replace />} />
         </Routes>
       </main>
-      {!isLoginPage && <BottomNav />}
+      {!isLoginPage && (
+        <>
+          <OfflineNotificationBar />
+          <BottomNav />
+        </>
+      )}
     </div>
   );
 };
 
 export const App: React.FC = () => {
+  useEffect(() => {
+    const cleanup = syncEngine.init();
+    return cleanup;
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AppLayout />
-      </BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter>
+          <AppLayout />
+        </BrowserRouter>
+      </ToastProvider>
     </QueryClientProvider>
   );
 };

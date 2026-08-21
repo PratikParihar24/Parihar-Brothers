@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { Download, Share2, ArrowLeft, CheckCircle2, MessageCircle, MoreHorizontal } from 'lucide-react';
 import { type DbBill, type DbBillItem } from '../db/schema';
-import { NeuButton, NeuSurface } from './neu';
+import { NeuSurface } from './neu';
 import { downloadReceiptPdf, shareReceipt } from '../services/receiptExportService';
 
 interface ReceiptPreviewModalProps {
@@ -108,52 +108,52 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
         </div>
       )}
 
-      {/* Top Navbar — cleanly placed with generous top spacing and soft neumorphism */}
+      {/* Top Navbar — cleanly styled with theme-aware neumorphic design */}
       <div className="w-full max-w-sm mx-auto mb-4 flex items-center justify-between px-1">
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full transition-all active:scale-95 text-slate-200 hover:text-white"
+          className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full transition-all active:scale-95 text-[var(--text-hero)] hover:text-[var(--accent-primary)] cursor-pointer"
           style={{
-            backgroundColor: '#1e293b',
-            boxShadow: '3px 3px 6px #0f172a, -2px -2px 5px rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            backgroundColor: 'var(--surface-base)',
+            boxShadow: 'var(--shadow-raised)',
+            border: '1px solid rgba(255,255,255,0.15)',
           }}
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={14} className="text-[var(--accent-primary)]" />
           <span>Back to Cart</span>
         </button>
 
         {/* Action Icons (Download & Share) */}
-        <div className="flex items-center gap-2 relative">
+        <div className="flex items-center gap-2.5 relative">
           <button
             type="button"
             onClick={handleDownload}
             disabled={isExporting}
-            className="w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 text-slate-200 hover:text-white"
+            className="w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 text-[var(--text-hero)] hover:text-[var(--accent-primary)] cursor-pointer disabled:opacity-50"
             style={{
-              backgroundColor: '#1e293b',
-              boxShadow: '3px 3px 6px #0f172a, -2px -2px 5px rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.08)',
+              backgroundColor: 'var(--surface-base)',
+              boxShadow: 'var(--shadow-raised)',
+              border: '1px solid rgba(255,255,255,0.15)',
             }}
             title="Download PDF"
           >
-            <Download size={15} className="text-blue-400" />
+            <Download size={15} className="text-[var(--accent-primary)]" />
           </button>
 
           <button
             type="button"
             onClick={() => setShowShareMenu((v) => !v)}
             disabled={isExporting}
-            className="w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 text-slate-200 hover:text-white"
+            className="w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 text-[var(--text-hero)] hover:text-[var(--accent-success)] cursor-pointer disabled:opacity-50"
             style={{
-              backgroundColor: '#1e293b',
-              boxShadow: '3px 3px 6px #0f172a, -2px -2px 5px rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.08)',
+              backgroundColor: 'var(--surface-base)',
+              boxShadow: 'var(--shadow-raised)',
+              border: '1px solid rgba(255,255,255,0.15)',
             }}
             title="Share Options"
           >
-            <Share2 size={15} className="text-emerald-400" />
+            <Share2 size={15} className="text-[var(--accent-success)]" />
           </button>
 
           {/* Share Options Popup Menu */}

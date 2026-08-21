@@ -13,7 +13,7 @@ from apps.cart.views import CartItemViewSet, CartViewSet
 from apps.daily.views import DailyExpenseViewSet, DailySaleViewSet
 from apps.products.views import CategoryViewSet, ProductViewSet
 from apps.sync.views import SyncPullView, SyncPushView, SyncStatusView
-from apps.users.views import LogoutView, PINLoginView
+from apps.users.views import LogoutView, PINLoginView, MeProfileView
 
 router = DefaultRouter()
 
@@ -28,9 +28,10 @@ router.register(r"carts", CartViewSet, basename="cart")
 router.register(r"bills", BillViewSet, basename="bill")
 
 urlpatterns = [
-    # Custom PIN authentication
+    # Custom PIN authentication & Profile
     path("auth/login/", PINLoginView.as_view(), name="pin-login"),
     path("auth/logout/", LogoutView.as_view(), name="logout"),
+    path("auth/me/", MeProfileView.as_view(), name="auth-me"),
     # Sync Engine (Phase 3)
     path("sync/push/", SyncPushView.as_view(), name="sync-push"),
     path("sync/pull/", SyncPullView.as_view(), name="sync-pull"),

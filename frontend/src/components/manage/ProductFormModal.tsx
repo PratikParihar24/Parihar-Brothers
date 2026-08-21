@@ -14,6 +14,7 @@ import {
   createCategory,
 } from '../../services/productManagementService';
 import { NeuSurface, NeuButton, NeuInput } from '../neu';
+import { ConfirmDialog } from './ConfirmDialog';
 
 interface ProductFormModalProps {
   isOpen: boolean;
@@ -63,6 +64,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isDirty, setIsDirty] = useState<boolean>(false);
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState<boolean>(false);
 
   // Initialize or reset form values
   useEffect(() => {
@@ -163,9 +165,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
   const handleSafeClose = () => {
     if (isDirty) {
-      if (window.confirm('You have unsaved changes. Discard changes?')) {
-        onClose();
-      }
+      setShowDiscardConfirm(true);
     } else {
       onClose();
     }
@@ -575,6 +575,20 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
           </form>
         </NeuSurface>
       </div>
+
+      {/* Discard Unsaved Changes Custom Confirmation Modal */}
+      <ConfirmDialog
+        isOpen={showDiscardConfirm}
+        title="Discard Unsaved Changes?"
+        message="You have unsaved edits in this product form. Are you sure you want to discard them and close?"
+        confirmLabel="Discard & Close"
+        variant="danger"
+        onConfirm={() => {
+          setShowDiscardConfirm(false);
+          onClose();
+        }}
+        onCancel={() => setShowDiscardConfirm(false)}
+      />
     </div>,
     document.body
   );

@@ -4,8 +4,7 @@ import { authApi, setAuthSession, getAuthToken } from '../api/client';
 import { NeuButton, NeuSurface } from '../components/neu';
 import { Sun, Moon, Store } from 'lucide-react';
 import { useThemeStore } from '../context/ThemeContext';
-import { ConnectivityStatus } from '../components/ConnectivityStatus';
-import logoImg from '../assets/hero.png';
+import logoImg from '../assets/logo.png';
 
 export const LoginScreen: React.FC = () => {
   const [pin, setPin] = useState<string>('');
@@ -71,9 +70,8 @@ export const LoginScreen: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-md mx-auto w-full relative">
-      {/* Top Header — absolute so it doesn't affect centering */}
-      <div className="absolute top-0 left-0 right-0 max-w-md mx-auto px-6 pt-4 flex justify-between items-center">
-        <ConnectivityStatus />
+      {/* Top Header — absolute theme toggle */}
+      <div className="absolute top-0 left-0 right-0 max-w-md mx-auto px-6 pt-4 flex justify-end items-center">
         <NeuButton
           variant="neutral"
           radius="full"
@@ -92,23 +90,24 @@ export const LoginScreen: React.FC = () => {
       {/* Center Branding & PIN Area */}
       <div className="flex flex-col items-center justify-center gap-6 animate-fade-in">
         {/* Top Logo & Animated Brand Name */}
-        <div className="flex flex-col items-center gap-2">
-          {/* Logo Badge */}
-          <div className="relative">
+        <div className="flex flex-col items-center gap-3">
+          {/* Logo Badge — seamlessly integrated with soft neumorphic glow */}
+          <div className="relative group cursor-default">
             <NeuSurface
               variant="raised"
               radius="full"
-              className="w-16 h-16 flex items-center justify-center p-2.5 overflow-hidden animate-brand-float"
+              className="w-20 h-20 flex items-center justify-center p-3 animate-brand-float transition-all duration-300 hover:scale-105"
             >
               {!imageError ? (
                 <img
                   src={logoImg}
                   alt="Parihar Brothers"
                   onError={() => setImageError(true)}
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)] select-none pointer-events-none"
+                  draggable={false}
                 />
               ) : (
-                <Store size={28} className="text-[var(--accent-primary)]" />
+                <Store size={32} className="text-[var(--accent-primary)]" />
               )}
             </NeuSurface>
           </div>

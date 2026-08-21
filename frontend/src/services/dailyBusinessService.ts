@@ -5,6 +5,8 @@
 
 import { type DbDailySale, type DbDailyExpense, type DbDailyBalance, db } from '../db/schema';
 import { getStoredUser } from '../api/client';
+import { createSyncMutation } from './sync/syncQueue';
+import { syncEngine } from './sync/syncEngine';
 
 export interface DailySummary {
   date: string;
@@ -159,10 +161,28 @@ export const createDailySale = async (payload: {
     updated_at: nowIso,
   };
 
-  await db.transaction('rw', [db.dailySales, db.dailyExpenses, db.dailyBalances], async () => {
+  const syncMutation = createSyncMutation({
+    model_name: 'DailySale',
+    record_id: newSale.id,
+    action: 'create',
+    payload: {
+      id: newSale.id,
+      date: newSale.date,
+      amount: newSale.amount,
+      customer_name: newSale.customer_name,
+      description: newSale.description,
+      is_offline_origin: true,
+    },
+    client_timestamp: nowIso,
+  });
+
+  await db.transaction('rw', [db.dailySales, db.dailyExpenses, db.dailyBalances, db.syncOutbox], async () => {
     await db.dailySales.add(newSale);
+    await db.syncOutbox.put(syncMutation);
     await syncDailyBalance(payload.date);
   });
+
+  syncEngine.scheduleDebouncedSync(300);
 
   return newSale;
 };
@@ -181,8 +201,9 @@ export const updateDailySale = async (
   const existing = await db.dailySales.get(saleId);
   if (!existing) throw new Error('Sale record not found.');
 
+  const nowIso = new Date().toISOString();
   const updates: Partial<DbDailySale> = {
-    updated_at: new Date().toISOString(),
+    updated_at: nowIso,
   };
 
   if (payload.amount !== undefined) {
@@ -199,10 +220,26 @@ export const updateDailySale = async (
     updates.description = payload.description.trim();
   }
 
-  await db.transaction('rw', [db.dailySales, db.dailyExpenses, db.dailyBalances], async () => {
+  const syncMutation = createSyncMutation({
+    model_name: 'DailySale',
+    record_id: saleId,
+    action: 'update',
+    payload: {
+      date: existing.date,
+      amount: updates.amount ?? existing.amount,
+      customer_name: updates.customer_name ?? existing.customer_name,
+      description: updates.description ?? existing.description,
+    },
+    client_timestamp: nowIso,
+  });
+
+  await db.transaction('rw', [db.dailySales, db.dailyExpenses, db.dailyBalances, db.syncOutbox], async () => {
     await db.dailySales.update(saleId, updates);
+    await db.syncOutbox.put(syncMutation);
     await syncDailyBalance(existing.date);
   });
+
+  syncEngine.scheduleDebouncedSync(300);
 };
 
 /**
@@ -248,10 +285,27 @@ export const createDailyExpense = async (payload: {
     updated_at: nowIso,
   };
 
-  await db.transaction('rw', [db.dailySales, db.dailyExpenses, db.dailyBalances], async () => {
+  const syncMutation = createSyncMutation({
+    model_name: 'DailyExpense',
+    record_id: newExpense.id,
+    action: 'create',
+    payload: {
+      id: newExpense.id,
+      date: newExpense.date,
+      amount: newExpense.amount,
+      description: newExpense.description,
+      is_offline_origin: true,
+    },
+    client_timestamp: nowIso,
+  });
+
+  await db.transaction('rw', [db.dailySales, db.dailyExpenses, db.dailyBalances, db.syncOutbox], async () => {
     await db.dailyExpenses.add(newExpense);
+    await db.syncOutbox.put(syncMutation);
     await syncDailyBalance(payload.date);
   });
+
+  syncEngine.scheduleDebouncedSync(300);
 
   return newExpense;
 };
@@ -269,8 +323,9 @@ export const updateDailyExpense = async (
   const existing = await db.dailyExpenses.get(expenseId);
   if (!existing) throw new Error('Expense record not found.');
 
+  const nowIso = new Date().toISOString();
   const updates: Partial<DbDailyExpense> = {
-    updated_at: new Date().toISOString(),
+    updated_at: nowIso,
   };
 
   if (payload.amount !== undefined) {
@@ -284,10 +339,25 @@ export const updateDailyExpense = async (
     updates.description = payload.description.trim();
   }
 
-  await db.transaction('rw', [db.dailySales, db.dailyExpenses, db.dailyBalances], async () => {
+  const syncMutation = createSyncMutation({
+    model_name: 'DailyExpense',
+    record_id: expenseId,
+    action: 'update',
+    payload: {
+      date: existing.date,
+      amount: updates.amount ?? existing.amount,
+      description: updates.description ?? existing.description,
+    },
+    client_timestamp: nowIso,
+  });
+
+  await db.transaction('rw', [db.dailySales, db.dailyExpenses, db.dailyBalances, db.syncOutbox], async () => {
     await db.dailyExpenses.update(expenseId, updates);
+    await db.syncOutbox.put(syncMutation);
     await syncDailyBalance(existing.date);
   });
+
+  syncEngine.scheduleDebouncedSync(300);
 };
 
 /**

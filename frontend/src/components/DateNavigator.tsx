@@ -15,10 +15,10 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
   const currentDate = parseLocalDate(selectedDate);
   const todayStr = formatLocalDate(new Date());
 
-  // Fixed 6-day window with the selected date centered:
-  // -2, -1, 0 (selected/center), +1, +2, +3 = total 6 days
+  // Fixed 7-day window with the selected date in the exact center:
+  // -3, -2, -1, 0 (selected/center), +1, +2, +3 = total 7 days
   const days = [];
-  for (let i = -2; i <= 3; i++) {
+  for (let i = -3; i <= 3; i++) {
     const d = new Date(currentDate);
     d.setDate(d.getDate() + i);
     const dateStr = formatLocalDate(d);
@@ -77,8 +77,8 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
           />
         </div>
 
-        {/* Fixed 6-column Grid — completely fits the row without scrolling */}
-        <div className="flex-1 grid grid-cols-6 gap-1 sm:gap-1.5">
+        {/* Fixed 7-column Grid — completely fits the row without scrolling */}
+        <div className="flex-1 grid grid-cols-7 gap-1 sm:gap-1.5">
           {days.map((d) => (
             <button
               key={d.dateStr}

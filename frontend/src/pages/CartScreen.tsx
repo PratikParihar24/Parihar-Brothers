@@ -6,7 +6,6 @@ import {
   UserCheck,
   FileText,
   Trash,
-  CheckCircle,
   ArrowRight,
   Eye,
 } from 'lucide-react';
@@ -16,6 +15,7 @@ import { NeuSurface, NeuButton, NeuInput } from '../components/neu';
 import { CartItemRow } from '../components/CartItemRow';
 import { ReceiptPreviewModal } from '../components/ReceiptPreviewModal';
 import { ConfirmDialog } from '../components/manage/ConfirmDialog';
+import { useToast } from '../context/ToastContext';
 import {
   calculateCartTotals,
   generateBillSnapshot,
@@ -24,7 +24,7 @@ import {
 
 export const CartScreen: React.FC = () => {
   const navigate = useNavigate();
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const { showToast } = useToast();
   const [showClearConfirm, setShowClearConfirm] = useState<boolean>(false);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
 
@@ -60,11 +60,6 @@ export const CartScreen: React.FC = () => {
     },
     [openCart?.id]
   );
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 2500);
-  };
 
   const handleCustomerNameChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!openCart) return;
@@ -148,20 +143,6 @@ export const CartScreen: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col pb-28 max-w-lg mx-auto w-full px-4 animate-fade-in">
       <AppHeader title="Cart & Billing" />
-
-      {/* Floating Toast Notification on Bottom Center */}
-      {toastMessage && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 animate-fade-in pointer-events-none">
-          <NeuSurface
-            variant="raised-lg"
-            radius="full"
-            className="px-4 py-2.5 flex items-center gap-2 text-xs font-extrabold text-[var(--accent-success)] border border-[var(--accent-success)]/30 shadow-xl bg-[var(--surface-base)]"
-          >
-            <CheckCircle size={15} />
-            <span>{toastMessage}</span>
-          </NeuSurface>
-        </div>
-      )}
 
       {/* Customer Name Input (Starts empty with placeholder) */}
       <div className="my-2">

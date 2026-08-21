@@ -5,6 +5,8 @@
 
 import { type DbCartItem, type DbCart, type DbBill, type DbBillItem, db } from '../db/schema';
 import { getStoredUser } from '../api/client';
+import { createSyncMutation } from './sync/syncQueue';
+import { syncEngine } from './sync/syncEngine';
 
 export interface CartTotals {
   itemCount: number;
@@ -131,28 +133,85 @@ export const generateBillSnapshot = async (
     };
   });
 
-  // Execute in Dexie atomic transaction
-  await db.transaction('rw', [db.carts, db.cartItems, db.bills, db.billItems], async () => {
-    // 1. Save Bill and BillItems
-    await db.bills.add(billRecord);
-    await db.billItems.bulkAdd(billItemRecords);
-
-    // 2. Mark current Cart as checked_out
-    await db.carts.update(cart.id, {
+  // Prepare atomic sync mutations
+  const cartMutation = createSyncMutation({
+    model_name: 'Cart',
+    record_id: cart.id,
+    action: 'update',
+    payload: {
+      customer_name: customerName,
       status: 'checked_out',
-      updated_at: nowIso,
-    });
-
-    // 3. Create fresh new OPEN Cart for the next customer
-    const nextCartId = crypto.randomUUID();
-    await db.carts.add({
-      id: nextCartId,
-      customer_name: 'Unknown Customer',
-      status: 'open',
-      created_at: nowIso,
-      updated_at: nowIso,
-    });
+    },
+    client_timestamp: nowIso,
   });
+
+  const billMutation = createSyncMutation({
+    model_name: 'Bill',
+    record_id: billId,
+    action: 'create',
+    payload: {
+      id: billRecord.id,
+      cart: billRecord.cart,
+      customer_name: billRecord.customer_name,
+      total_amount: billRecord.total_amount,
+      status: billRecord.status,
+      generated_at: billRecord.generated_at,
+    },
+    client_timestamp: nowIso,
+  });
+
+  const billItemMutations = billItemRecords.map((bi) =>
+    createSyncMutation({
+      model_name: 'BillItem',
+      record_id: bi.id,
+      action: 'create',
+      payload: {
+        id: bi.id,
+        bill: bi.bill,
+        product_name: bi.product_name,
+        unit_name: bi.unit_name,
+        quantity: bi.quantity,
+        unit_price: bi.unit_price,
+        subtotal: bi.subtotal,
+      },
+      client_timestamp: nowIso,
+    })
+  );
+
+  // Execute in Dexie atomic transaction (Domain records + SyncOutbox mutations)
+  await db.transaction(
+    'rw',
+    [db.carts, db.cartItems, db.bills, db.billItems, db.syncOutbox],
+    async () => {
+      // 1. Save Bill and BillItems
+      await db.bills.add(billRecord);
+      await db.billItems.bulkAdd(billItemRecords);
+
+      // 2. Mark current Cart as checked_out
+      await db.carts.update(cart.id, {
+        status: 'checked_out',
+        updated_at: nowIso,
+      });
+
+      // 3. Create fresh new OPEN Cart for the next customer
+      const nextCartId = crypto.randomUUID();
+      await db.carts.add({
+        id: nextCartId,
+        customer_name: 'Unknown Customer',
+        status: 'open',
+        created_at: nowIso,
+        updated_at: nowIso,
+      });
+
+      // 4. Atomically enqueue sync mutations
+      await db.syncOutbox.put(cartMutation);
+      await db.syncOutbox.put(billMutation);
+      await db.syncOutbox.bulkPut(billItemMutations);
+    }
+  );
+
+  // Schedule background sync
+  syncEngine.scheduleDebouncedSync(300);
 
   return { bill: billRecord, billItems: billItemRecords };
 };

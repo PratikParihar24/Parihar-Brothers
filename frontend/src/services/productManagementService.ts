@@ -12,6 +12,8 @@ import {
   type DbPriceHistory,
 } from '../db/schema';
 import { apiClient, getStoredUser } from '../api/client';
+import { createSyncMutation } from './sync/syncQueue';
+import { syncEngine } from './sync/syncEngine';
 
 export interface CreateProductPayload {
   name: string;
@@ -119,33 +121,31 @@ export const createProduct = async (
     changed_by_name: user?.full_name || user?.username || 'Staff',
   };
 
-  // Write atomically to Dexie
-  await db.transaction('rw', [db.products, db.priceHistories], async () => {
-    await db.products.add(newProduct);
-    await db.priceHistories.add(initialPriceHistory);
-  });
-
-  // Optimistic backend sync (non-blocking if offline)
-  try {
-    const backendPayload: any = {
+  const syncMutation = createSyncMutation({
+    model_name: 'Product',
+    record_id: productId,
+    action: 'create',
+    payload: {
       id: newProduct.id,
       name: newProduct.name,
       category: newProduct.category,
       unit: newProduct.unit,
       current_price: newProduct.current_price,
+      image: newProduct.image,
       is_active: newProduct.is_active,
-    };
-    if (newProduct.image && newProduct.image.startsWith('http')) {
-      backendPayload.image = newProduct.image;
-    }
-    await apiClient('/products/', {
-      method: 'POST',
-      body: JSON.stringify(backendPayload),
-    });
-  } catch (err) {
-    // Offline or network error: record stays in Dexie and will be synced in Phase 9
-    console.info('Product saved locally in Dexie; backend sync queued:', err);
-  }
+    },
+    client_timestamp: nowIso,
+  });
+
+  // Write atomically to Dexie (Product + PriceHistory + SyncOutbox)
+  await db.transaction('rw', [db.products, db.priceHistories, db.syncOutbox], async () => {
+    await db.products.add(newProduct);
+    await db.priceHistories.add(initialPriceHistory);
+    await db.syncOutbox.put(syncMutation);
+  });
+
+  // Schedule background sync
+  syncEngine.scheduleDebouncedSync(300);
 
   return newProduct;
 };
@@ -227,31 +227,33 @@ export const updateProduct = async (
     }
   }
 
-  // Atomically update in Dexie
-  await db.transaction('rw', [db.products, db.priceHistories], async () => {
+  const syncMutation = createSyncMutation({
+    model_name: 'Product',
+    record_id: productId,
+    action: 'update',
+    payload: {
+      name: updates.name ?? existing.name,
+      category: updates.category ?? existing.category,
+      unit: updates.unit ?? existing.unit,
+      current_price: updates.current_price ?? existing.current_price,
+      is_active: updates.is_active ?? existing.is_active,
+    },
+    client_timestamp: nowIso,
+  });
+
+  // Atomically update in Dexie (Product + PriceHistory + SyncOutbox)
+  await db.transaction('rw', [db.products, db.priceHistories, db.syncOutbox], async () => {
     await db.products.update(productId, updates);
     if (newPriceHistory) {
       await db.priceHistories.add(newPriceHistory);
     }
+    await db.syncOutbox.put(syncMutation);
   });
 
   const updatedRecord = { ...existing, ...updates };
 
-  // Optimistic backend sync
-  try {
-    await apiClient(`/products/${productId}/`, {
-      method: 'PATCH',
-      body: JSON.stringify({
-        name: updates.name,
-        category: updates.category,
-        unit: updates.unit,
-        current_price: updates.current_price,
-        is_active: updates.is_active,
-      }),
-    });
-  } catch (err) {
-    console.info('Product update saved locally in Dexie; backend sync queued:', err);
-  }
+  // Schedule background sync
+  syncEngine.scheduleDebouncedSync(300);
 
   return updatedRecord;
 };

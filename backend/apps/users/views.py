@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import User
-from .serializers import PINLoginSerializer, UserSerializer
+from .serializers import PINLoginSerializer, UserProfileUpdateSerializer, UserSerializer
 
 LOCKOUT_THRESHOLD = 5
 LOCKOUT_TIMEOUT_SECONDS = 300  # 5 minutes lockout
@@ -89,6 +89,27 @@ class PINLoginView(APIView):
             },
             status=status.HTTP_200_OK,
         )
+
+
+class MeProfileView(APIView):
+    """
+    GET  /api/v1/auth/me/ -> Returns current logged in user details
+    PATCH /api/v1/auth/me/ -> Updates full_name and/or PIN
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, *args, **kwargs):
+        serializer = UserSerializer(request.user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    def patch(self, request, *args, **kwargs):
+        serializer = UserProfileUpdateSerializer(request.user, data=request.data, partial=True)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.save()
+        user_data = UserSerializer(request.user).data
+        return Response(user_data, status=status.HTTP_200_OK)
 
 
 class LogoutView(APIView):

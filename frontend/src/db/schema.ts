@@ -131,6 +131,35 @@ export interface DbSyncMeta {
   value: string;
 }
 
+export type SyncModelName =
+  | 'Product'
+  | 'Category'
+  | 'Cart'
+  | 'CartItem'
+  | 'Bill'
+  | 'BillItem'
+  | 'DailySale'
+  | 'DailyExpense';
+
+export type SyncAction = 'create' | 'update';
+
+export type SyncMutationStatus = 'pending' | 'in_flight' | 'failed' | 'completed';
+
+export interface DbSyncMutation {
+  id: string; // Client UUID (idempotency key)
+  model_name: SyncModelName;
+  record_id: string; // UUID or string ID of target record
+  action: SyncAction;
+  payload: Record<string, any>;
+  device_id: string;
+  client_timestamp: string; // ISO string
+  status: SyncMutationStatus;
+  retry_count: number;
+  last_error?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export class PariharDatabase extends Dexie {
   products!: Table<DbProduct, string>;
   categories!: Table<DbCategory, number>;
@@ -144,6 +173,7 @@ export class PariharDatabase extends Dexie {
   dailyExpenses!: Table<DbDailyExpense, string>;
   dailyBalances!: Table<DbDailyBalance, string>;
   syncMeta!: Table<DbSyncMeta, string>;
+  syncOutbox!: Table<DbSyncMutation, string>;
 
   constructor() {
     super('PariharBrothersDB');
@@ -175,7 +205,25 @@ export class PariharDatabase extends Dexie {
       dailyBalances: 'date, id, updated_at',
       syncMeta: 'key',
     });
+
+    // Version 4: Added syncOutbox table for Phase 9 Offline Synchronization Engine
+    this.version(4).stores({
+      products: 'id, name, category, is_active, updated_at',
+      categories: 'id, name, slug, is_active, updated_at',
+      units: 'id, name',
+      priceHistories: 'id, product_id, changed_at',
+      carts: 'id, status, customer_name, updated_at',
+      cartItems: 'id, cart, product, updated_at',
+      bills: 'id, cart, customer_name, status, generated_at, updated_at',
+      billItems: 'id, bill, updated_at',
+      dailySales: 'id, date, customer_name, updated_at',
+      dailyExpenses: 'id, date, updated_at',
+      dailyBalances: 'date, id, updated_at',
+      syncMeta: 'key',
+      syncOutbox: 'id, model_name, record_id, status, created_at, retry_count',
+    });
   }
 }
 
 export const db = new PariharDatabase();
+

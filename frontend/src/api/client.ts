@@ -90,6 +90,17 @@ export const authApi = {
       body: JSON.stringify({ pin }),
     });
   },
+  getMe: async (): Promise<UserProfile> => {
+    return apiClient<UserProfile>('/auth/me/');
+  },
+  updateProfile: async (payload: { full_name?: string; new_pin?: string }): Promise<UserProfile> => {
+    const user = await apiClient<UserProfile>('/auth/me/', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+    localStorage.setItem('pb_user', JSON.stringify(user));
+    return user;
+  },
   logout: async (): Promise<void> => {
     try {
       await apiClient('/auth/logout/', { method: 'POST' });
