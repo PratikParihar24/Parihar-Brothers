@@ -7,7 +7,6 @@ import {
   FileText,
   Trash,
   CheckCircle,
-  AlertTriangle,
   ArrowRight,
   Eye,
 } from 'lucide-react';
@@ -16,6 +15,7 @@ import { AppHeader } from '../components/AppHeader';
 import { NeuSurface, NeuButton, NeuInput } from '../components/neu';
 import { CartItemRow } from '../components/CartItemRow';
 import { ReceiptPreviewModal } from '../components/ReceiptPreviewModal';
+import { ConfirmDialog } from '../components/manage/ConfirmDialog';
 import {
   calculateCartTotals,
   generateBillSnapshot,
@@ -37,12 +37,12 @@ export const CartScreen: React.FC = () => {
   const openCart = useLiveQuery(async () => {
     let cart = await db.carts.filter((c) => c.status === 'open').first();
     if (!cart) {
-      // Lazy create on screen mount if none exists
+      // Lazy create on screen mount if none exists (start with empty customer_name so placeholder shows)
       const newCartId = crypto.randomUUID();
       const nowIso = new Date().toISOString();
       await db.carts.add({
         id: newCartId,
-        customer_name: 'Unknown Customer',
+        customer_name: '',
         status: 'open',
         created_at: nowIso,
         updated_at: nowIso,
@@ -147,15 +147,15 @@ export const CartScreen: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col pb-28 max-w-lg mx-auto w-full px-4 animate-fade-in">
-      <AppHeader title="Cart & Billing" subtitle="Customer Workspace" />
+      <AppHeader title="Cart & Billing" />
 
-      {/* Floating Toast Notification */}
+      {/* Floating Toast Notification on Bottom Center */}
       {toastMessage && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 animate-fade-in">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 animate-fade-in pointer-events-none">
           <NeuSurface
             variant="raised-lg"
             radius="full"
-            className="px-4 py-2 flex items-center gap-2 text-xs font-semibold text-[var(--accent-success)] border border-[var(--accent-success)]/30"
+            className="px-4 py-2.5 flex items-center gap-2 text-xs font-extrabold text-[var(--accent-success)] border border-[var(--accent-success)]/30 shadow-xl bg-[var(--surface-base)]"
           >
             <CheckCircle size={15} />
             <span>{toastMessage}</span>
@@ -163,7 +163,7 @@ export const CartScreen: React.FC = () => {
         </div>
       )}
 
-      {/* Customer Name Input (SRS §6, §2) */}
+      {/* Customer Name Input (Starts empty with placeholder) */}
       <div className="my-2">
         <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1 px-1">
           Customer Name
@@ -171,42 +171,11 @@ export const CartScreen: React.FC = () => {
         <NeuInput
           radius="md"
           icon={<UserCheck size={18} />}
-          placeholder="Customer Name (defaults to 'Unknown Customer')"
-          value={openCart?.customer_name || ''}
+          placeholder="Enter Customer Name (e.g. Rahul, Shop 12)"
+          value={openCart?.customer_name === 'Unknown Customer' ? '' : openCart?.customer_name || ''}
           onChange={handleCustomerNameChange}
         />
       </div>
-
-      {/* Clear Cart Confirmation Dialog */}
-      {showClearConfirm && (
-        <div className="my-3 p-4 rounded-[var(--radius-md)] bg-[var(--surface-base)] shadow-[var(--shadow-pressed)] border border-[var(--accent-danger)]/30 animate-fade-in">
-          <div className="flex items-center gap-2 text-[var(--accent-danger)] font-bold text-xs mb-1">
-            <AlertTriangle size={16} />
-            <span>Clear all items from this cart?</span>
-          </div>
-          <p className="text-xs text-[var(--text-secondary)] mb-3">
-            This will remove all lines from the current transaction workspace.
-          </p>
-          <div className="flex justify-end gap-2">
-            <NeuButton
-              variant="neutral"
-              radius="sm"
-              className="px-3 py-1.5 text-xs font-medium"
-              onClick={() => setShowClearConfirm(false)}
-            >
-              Cancel
-            </NeuButton>
-            <NeuButton
-              variant="primary"
-              radius="sm"
-              className="px-3 py-1.5 text-xs font-bold bg-[var(--accent-danger)] text-white"
-              onClick={handleClearCart}
-            >
-              Clear Cart
-            </NeuButton>
-          </div>
-        </div>
-      )}
 
       {/* Cart Content: Empty State vs Line Items */}
       {isCartEmpty ? (
@@ -269,7 +238,7 @@ export const CartScreen: React.FC = () => {
             ))}
           </div>
 
-          {/* Prominent Hero Grand Total Card (DESIGN_SYSTEM.md §2.2) */}
+          {/* Prominent Hero Grand Total Card */}
           <NeuSurface
             variant="raised-lg"
             radius="md"
@@ -309,6 +278,17 @@ export const CartScreen: React.FC = () => {
           </NeuButton>
         </div>
       )}
+
+      {/* Clear Cart Confirmation Dialog — rendered in viewport center */}
+      <ConfirmDialog
+        isOpen={showClearConfirm}
+        title="Clear all items from cart?"
+        message="This will remove all line items from the current customer transaction workspace."
+        confirmLabel="Clear Cart"
+        variant="danger"
+        onConfirm={handleClearCart}
+        onCancel={() => setShowClearConfirm(false)}
+      />
 
       {/* Digital-Paper Receipt Preview Modal */}
       {previewBill && (

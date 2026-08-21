@@ -300,15 +300,15 @@ export const ManageScreen: React.FC = () => {
     <div className="flex-1 flex flex-col pb-28 max-w-lg mx-auto w-full px-4 animate-fade-in">
       <AppHeader title="Shop Management" subtitle="Product Catalogue & Administration" />
 
-      {/* Floating Toast Notification */}
+      {/* Floating Toast Notification on Bottom Center */}
       {toastMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-fade-in">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 animate-fade-in pointer-events-none">
           <NeuSurface
             variant="raised-lg"
             radius="full"
-            className="px-4 py-2 flex items-center gap-2 text-xs font-bold text-[var(--accent-success)] border border-[var(--accent-success)]/30"
+            className="px-4 py-2.5 flex items-center gap-2 text-xs font-extrabold text-[var(--accent-success)] border border-[var(--accent-success)]/30 shadow-xl bg-[var(--surface-base)]"
           >
-            <CheckCircle size={14} />
+            <CheckCircle size={15} />
             <span>{toastMessage}</span>
           </NeuSurface>
         </div>

@@ -100,3 +100,37 @@ body {
 .animate-fade-in {
   animation: fade-in var(--transition-slow) forwards;
 }
+
+@keyframes brand-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-brand-float {
+  animation: brand-float 3s ease-in-out infinite;
+}
+
+@keyframes shimmer-gold {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-shimmer-brand {
+  background: linear-gradient(90deg, var(--text-hero) 0%, var(--accent-primary) 50%, var(--text-hero) 100%);
+  background-size: 200% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer-gold 4s linear infinite;
+}

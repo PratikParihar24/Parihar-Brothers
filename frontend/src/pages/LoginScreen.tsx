@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { authApi, setAuthSession } from '../api/client';
-import { NeuButton } from '../components/neu';
-import { Sun, Moon } from 'lucide-react';
+import { authApi, setAuthSession, getAuthToken } from '../api/client';
+import { NeuButton, NeuSurface } from '../components/neu';
+import { Sun, Moon, Store } from 'lucide-react';
 import { useThemeStore } from '../context/ThemeContext';
 import { ConnectivityStatus } from '../components/ConnectivityStatus';
+import logoImg from '../assets/hero.png';
 
 export const LoginScreen: React.FC = () => {
   const [pin, setPin] = useState<string>('');
@@ -12,17 +13,25 @@ export const LoginScreen: React.FC = () => {
   const [isShaking, setIsShaking] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [imageError, setImageError] = useState<boolean>(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const { theme, toggleTheme } = useThemeStore();
 
   useEffect(() => {
+    // Persistent Session: If already authenticated, redirect straight to products
+    const existingToken = getAuthToken();
+    if (existingToken) {
+      navigate('/products', { replace: true });
+      return;
+    }
+
     // Focus input on mount to trigger native numeric keypad on mobile
     if (inputRef.current) {
       inputRef.current.focus();
     }
-  }, []);
+  }, [navigate]);
 
   const handlePinChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/\D/g, '').slice(0, 4);
@@ -36,7 +45,7 @@ export const LoginScreen: React.FC = () => {
         setIsSuccess(true);
         setAuthSession(res.token, res.user);
         setTimeout(() => {
-          navigate('/products');
+          navigate('/products', { replace: true });
         }, 300);
       } catch (err: any) {
         setIsShaking(true);
@@ -80,11 +89,40 @@ export const LoginScreen: React.FC = () => {
         </NeuButton>
       </div>
 
-      {/* Hero PIN Circle — truly centered */}
-      <div className="flex flex-col items-center justify-center">
+      {/* Center Branding & PIN Area */}
+      <div className="flex flex-col items-center justify-center gap-6 animate-fade-in">
+        {/* Top Logo & Animated Brand Name */}
+        <div className="flex flex-col items-center gap-2">
+          {/* Logo Badge */}
+          <div className="relative">
+            <NeuSurface
+              variant="raised"
+              radius="full"
+              className="w-16 h-16 flex items-center justify-center p-2.5 overflow-hidden animate-brand-float"
+            >
+              {!imageError ? (
+                <img
+                  src={logoImg}
+                  alt="Parihar Brothers"
+                  onError={() => setImageError(true)}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <Store size={28} className="text-[var(--accent-primary)]" />
+              )}
+            </NeuSurface>
+          </div>
+
+          {/* Animated Parihar Brothers Title (no description text) */}
+          <h1 className="text-xl font-black tracking-wider uppercase animate-shimmer-brand">
+            PARIHAR BROTHERS
+          </h1>
+        </div>
+
+        {/* Hero PIN Circle — centered */}
         <div
           onClick={handleCircleClick}
-          className={`w-72 h-72 rounded-full flex flex-col items-center justify-center cursor-pointer transition-transform duration-[var(--transition-base)] select-none relative ${
+          className={`w-64 h-64 sm:w-72 sm:h-72 rounded-full flex flex-col items-center justify-center cursor-pointer transition-transform duration-[var(--transition-base)] select-none relative ${
             isShaking ? 'animate-shake' : ''
           } ${isSuccess ? 'animate-success-pulse' : ''}`}
           style={{
@@ -106,7 +144,7 @@ export const LoginScreen: React.FC = () => {
             autoFocus
           />
 
-          <span className="text-xs font-semibold uppercase tracking-widest text-[var(--text-secondary)] mb-6">
+          <span className="text-xs font-bold uppercase tracking-widest text-[var(--text-secondary)] mb-5">
             Enter PIN
           </span>
 
@@ -119,7 +157,7 @@ export const LoginScreen: React.FC = () => {
               return (
                 <div
                   key={index}
-                  className={`w-11 h-11 flex items-center justify-center transition-all duration-[var(--transition-fast)]`}
+                  className={`w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center transition-all duration-[var(--transition-fast)]`}
                   style={{
                     backgroundColor: 'var(--surface-base)',
                     borderRadius: 'var(--radius-sm)',
@@ -144,29 +182,19 @@ export const LoginScreen: React.FC = () => {
             })}
           </div>
 
-          {/* Error Message Slot */}
+          {/* Status Message Slot */}
           <div className="h-6 mt-4 px-2 flex items-center justify-center text-center">
             {error && (
-              <p className="text-xs font-medium text-[var(--accent-danger)] animate-fade-in">
+              <p className="text-xs font-semibold text-[var(--accent-danger)] animate-fade-in">
                 {error}
               </p>
             )}
             {isLoading && (
-              <p className="text-xs font-medium text-[var(--accent-primary)] animate-pulse">
-                Verifying...
+              <p className="text-xs font-semibold text-[var(--accent-primary)] animate-pulse">
+                Verifying PIN...
               </p>
             )}
           </div>
-        </div>
-
-        {/* Footer Branding — sits right below the circle */}
-        <div className="text-center mt-8">
-          <h2 className="text-base font-bold tracking-tight text-[var(--text-hero)]">
-            PARIHAR BROTHERS
-          </h2>
-          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-            Wholesale Trading Shop Management
-          </p>
         </div>
       </div>
     </div>

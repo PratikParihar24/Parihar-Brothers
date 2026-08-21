@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { Download, Share2, ArrowLeft, CheckCircle2, MessageCircle } from 'lucide-react';
+import ReactDOM from 'react-dom';
+import { Download, Share2, ArrowLeft, CheckCircle2, MessageCircle, MoreHorizontal } from 'lucide-react';
 import { type DbBill, type DbBillItem } from '../db/schema';
 import { NeuButton, NeuSurface } from './neu';
 import { downloadReceiptPdf, shareReceipt } from '../services/receiptExportService';
@@ -20,6 +21,7 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
   const receiptRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [showShareMenu, setShowShareMenu] = useState<boolean>(false);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -42,6 +44,7 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
 
   const handleShareWhatsApp = async () => {
     setIsExporting(true);
+    setShowShareMenu(false);
     try {
       const res = await shareReceipt(receiptRef.current, bill, items);
       if (res.method === 'whatsapp-link') {
@@ -58,8 +61,9 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
     }
   };
 
-  const handleShare = async () => {
+  const handleNativeShare = async () => {
     setIsExporting(true);
+    setShowShareMenu(false);
     try {
       const res = await shareReceipt(receiptRef.current, bill, items);
       if (res.success) {
@@ -88,15 +92,15 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
         year: 'numeric',
       });
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6 animate-fade-in">
-      {/* Toast Feedback */}
+  return ReactDOM.createPortal(
+    <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/75 overflow-y-auto p-4 pt-8 pb-6 animate-fade-in">
+      {/* Toast Feedback on Bottom Center */}
       {toastMessage && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-60 animate-fade-in">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-60 animate-fade-in pointer-events-none">
           <NeuSurface
             variant="raised-lg"
             radius="full"
-            className="px-4 py-2 flex items-center gap-2 text-xs font-semibold text-[var(--accent-success)] bg-white dark:bg-slate-900 border border-[var(--accent-success)]/40 shadow-xl"
+            className="px-4 py-2.5 flex items-center gap-2 text-xs font-extrabold text-[var(--accent-success)] bg-[var(--surface-base)] border border-[var(--accent-success)]/40 shadow-xl"
           >
             <CheckCircle2 size={15} />
             <span>{toastMessage}</span>
@@ -104,70 +108,116 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
         </div>
       )}
 
-      {/* Top Navbar — themed with NeuSurface */}
-      <div className="w-full max-w-md mx-auto mb-3">
-        <NeuSurface
-          variant="raised"
-          radius="md"
-          className="flex items-center justify-between px-3 py-2"
+      {/* Top Navbar — cleanly placed with generous top spacing */}
+      <div className="w-full max-w-sm mx-auto mb-4 flex items-center justify-between px-1">
+        <NeuButton
+          variant="neutral"
+          radius="full"
+          className="flex items-center gap-1.5 text-xs font-bold px-4 py-2"
+          onClick={onClose}
         >
+          <ArrowLeft size={14} />
+          <span>Back to Cart</span>
+        </NeuButton>
+
+        {/* Action Icons (Download & Share) */}
+        <div className="flex items-center gap-2 relative">
           <NeuButton
             variant="neutral"
             radius="full"
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5"
-            onClick={onClose}
+            className="w-9 h-9 p-0 text-[var(--text-primary)]"
+            onClick={handleDownload}
+            disabled={isExporting}
+            title="Download PDF"
           >
-            <ArrowLeft size={14} />
-            <span>Back to Cart</span>
+            <Download size={15} className="text-[var(--accent-primary)]" />
           </NeuButton>
 
-          <span
-            className={`text-xs font-black uppercase tracking-wider ${
-              isDraftPreview ? 'text-[var(--accent-warning)]' : 'text-[var(--accent-success)]'
-            }`}
+          <NeuButton
+            variant="neutral"
+            radius="full"
+            className="w-9 h-9 p-0 text-[var(--text-primary)]"
+            onClick={() => setShowShareMenu((v) => !v)}
+            disabled={isExporting}
+            title="Share Options"
           >
-            {isDraftPreview ? '✎ DRAFT PREVIEW' : '✓ BILL GENERATED'}
-          </span>
-        </NeuSurface>
+            <Share2 size={15} className="text-[var(--accent-success)]" />
+          </NeuButton>
+
+          {/* Share Options Popup Menu */}
+          {showShareMenu && (
+            <>
+              <div className="fixed inset-0 z-50" onClick={() => setShowShareMenu(false)} />
+              <div className="absolute right-0 top-11 z-50 w-48 rounded-[var(--radius-md)] bg-[var(--surface-base)] shadow-[var(--shadow-raised-lg)] border border-black/10 dark:border-white/10 py-1 animate-scale-up">
+                <button
+                  type="button"
+                  onClick={handleShareWhatsApp}
+                  className="w-full px-3 py-2.5 text-left text-xs font-bold text-[#25D366] hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
+                >
+                  <MessageCircle size={15} />
+                  <span>Share via WhatsApp</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNativeShare}
+                  className="w-full px-3 py-2 text-left text-xs font-semibold text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
+                >
+                  <MoreHorizontal size={15} />
+                  <span>Other Share Options</span>
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Main Physical Receipt Container */}
-      <div className="w-full max-w-sm mx-auto flex-1 flex flex-col justify-center items-center my-auto">
+      <div className="w-full max-w-sm mx-auto flex-1 flex flex-col justify-center items-center my-auto pb-4">
+        {/* Status Pill on top of paper receipt */}
+        <div className="mb-2">
+          <span
+            className={`px-3 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-full shadow-sm ${
+              isDraftPreview
+                ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700'
+                : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
+            }`}
+          >
+            {isDraftPreview ? '✎ DRAFT PREVIEW' : '✓ TAX INVOICE GENERATED'}
+          </span>
+        </div>
+
         {/* Physical Paper Receipt Card */}
         <div className="w-full relative shadow-2xl rounded-t-sm rounded-b-md overflow-hidden bg-[#FAFAF7] text-[#1A1A1A]">
           {/* Gold Roller Dispenser Top Graphic */}
-          <div className="w-full h-4 bg-gradient-to-r from-[#B38728] via-[#FBF5B7] to-[#DAA520] shadow-inner border-b border-[#996515]" />
+          <div className="w-full h-3.5 bg-gradient-to-r from-[#B38728] via-[#FBF5B7] to-[#DAA520] shadow-inner border-b border-[#996515]" />
 
           {/* Printable Thermal Receipt Surface */}
           <div
             ref={receiptRef}
-            className="p-6 font-mono text-xs leading-relaxed bg-[#FAFAF7] text-[#1A1A1A] select-text"
+            className="p-5 sm:p-6 font-mono text-xs leading-relaxed bg-[#FAFAF7] text-[#1A1A1A] select-text"
             style={{
               fontFamily: "'Courier New', Courier, monospace",
             }}
           >
             {/* Store Header */}
-            <div className="text-center pb-4 border-b border-dashed border-gray-400">
-              <h2 className="text-base font-extrabold tracking-wider uppercase font-sans text-gray-900">
+            <div className="text-center pb-3 border-b border-dashed border-gray-400">
+              <h2 className="text-base font-black tracking-wider uppercase font-sans text-gray-900">
                 PARIHAR BROTHERS
               </h2>
-              <p className="text-[11px] text-gray-600 mt-0.5 font-sans">
-                Wholesale Trading Shop
-              </p>
-              <div className="mt-3 inline-block px-2.5 py-0.5 border border-gray-800 text-[10px] font-bold uppercase">
+              <div className="mt-2 inline-block px-2.5 py-0.5 border border-gray-800 text-[10px] font-bold uppercase">
                 {isDraftPreview ? 'DRAFT RECEIPT' : 'TAX INVOICE'}
               </div>
             </div>
 
             {/* Meta Details */}
-            <div className="py-3 text-[11px] space-y-1 border-b border-dashed border-gray-400">
+            <div className="py-2.5 text-[11px] space-y-1 border-b border-dashed border-gray-400">
               <div className="flex justify-between">
                 <span className="text-gray-600">Bill ID:</span>
                 <span className="font-bold">{bill.id.slice(0, 8).toUpperCase()}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600">Customer:</span>
-                <span className="font-bold text-gray-900">{bill.customer_name}</span>
+                <span className="font-bold text-gray-900">{bill.customer_name || 'Unknown Customer'}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-gray-600">Date:</span>
@@ -176,14 +226,14 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
             </div>
 
             {/* Line Items Table */}
-            <div className="py-3 border-b border-dashed border-gray-400">
-              <div className="flex justify-between font-bold text-[11px] pb-1.5 border-b border-gray-300">
+            <div className="py-2.5 border-b border-dashed border-gray-400">
+              <div className="flex justify-between font-bold text-[11px] pb-1 border-b border-gray-300">
                 <span>ITEM</span>
                 <span>QTY × RATE</span>
                 <span>AMOUNT</span>
               </div>
 
-              <div className="space-y-2 pt-2">
+              <div className="space-y-1.5 pt-1.5">
                 {items.map((item, idx) => (
                   <div key={item.id || idx} className="flex justify-between items-start text-[11px]">
                     <div className="pr-2 flex-1">
@@ -200,38 +250,30 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
               </div>
             </div>
 
-            {/* Totals Section */}
-            <div className="py-3 space-y-1.5 border-b border-dashed border-gray-400">
+            {/* Totals Section (GST removed as requested) */}
+            <div className="py-2.5 space-y-1 border-b border-dashed border-gray-400">
               <div className="flex justify-between text-xs font-bold text-gray-700">
                 <span>Subtotal:</span>
                 <span>₹{bill.total_amount}</span>
               </div>
-              <div className="flex justify-between text-xs text-gray-600">
-                <span>GST / Taxes:</span>
-                <span>₹0.00</span>
-              </div>
-              <div className="flex justify-between text-base font-extrabold text-gray-950 pt-1 border-t border-gray-400">
+              <div className="flex justify-between text-base font-black text-gray-950 pt-1 border-t border-gray-400">
                 <span>TOTAL:</span>
                 <span>₹{bill.total_amount}</span>
               </div>
             </div>
 
-            {/* Barcode & Footer Greeting */}
-            <div className="pt-5 pb-1 text-center">
+            {/* Barcode & Greeting (Removed bottom TXN number as requested) */}
+            <div className="pt-4 pb-1 text-center">
               <div className="text-[10px] uppercase tracking-widest text-gray-600 mb-1">
                 HAVE A NICE DAY!
               </div>
-              {/* Monospace Barcode Simulation */}
-              <div className="font-mono text-xs tracking-tighter text-gray-700 select-none py-1">
+              <div className="font-mono text-xs tracking-tighter text-gray-700 select-none py-0.5">
                 ||||| | |||| ||| || |||||| | ||||| |||||
-              </div>
-              <div className="text-[9px] text-gray-500 mt-0.5">
-                TXN-{bill.id.slice(0, 12)}
               </div>
             </div>
           </div>
 
-          {/* Jagged / Perforated Receipt Cut Edge */}
+          {/* Jagged Receipt Cut Edge */}
           <div
             className="w-full h-3 bg-[#FAFAF7]"
             style={{
@@ -240,52 +282,8 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
             }}
           />
         </div>
-
-        {/* Floating Actions Below Receipt */}
-        <div className="w-full mt-4 space-y-2">
-          {/* Download + Share row */}
-          <div className="grid grid-cols-2 gap-3">
-            <NeuButton
-              variant="neutral"
-              radius="md"
-              className="py-3 px-4 text-xs font-bold flex items-center justify-center gap-1.5"
-              onClick={handleDownload}
-              disabled={isExporting}
-            >
-              <Download size={15} />
-              <span>Download PDF</span>
-            </NeuButton>
-
-            <NeuButton
-              variant="neutral"
-              radius="md"
-              className="py-3 px-4 text-xs font-bold flex items-center justify-center gap-1.5"
-              onClick={handleShare}
-              disabled={isExporting}
-            >
-              <Share2 size={15} />
-              <span>Share</span>
-            </NeuButton>
-          </div>
-
-          {/* WhatsApp button — full width */}
-          <NeuButton
-            variant="neutral"
-            radius="md"
-            className="w-full py-3 px-4 text-xs font-bold flex items-center justify-center gap-2"
-            style={{
-              backgroundColor: 'var(--surface-base)',
-              color: '#25D366',
-              boxShadow: 'var(--shadow-raised)',
-            }}
-            onClick={handleShareWhatsApp}
-            disabled={isExporting}
-          >
-            <MessageCircle size={16} />
-            <span>Share via WhatsApp</span>
-          </NeuButton>
-        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
