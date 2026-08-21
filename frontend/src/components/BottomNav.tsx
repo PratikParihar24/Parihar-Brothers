@@ -1,0 +1,62 @@
+import React from 'react';
+import { NavLink } from 'react-router-dom';
+import { Package, ShoppingCart, Calendar, Settings } from 'lucide-react';
+import { NeuSurface } from './neu';
+
+interface NavTabItem {
+  name: string;
+  path: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+}
+
+const navTabs: NavTabItem[] = [
+  { name: 'Products', path: '/products', icon: Package },
+  { name: 'Cart', path: '/cart', icon: ShoppingCart },
+  { name: 'Daily', path: '/daily', icon: Calendar },
+  { name: 'Manage', path: '/manage', icon: Settings },
+];
+
+export const BottomNav: React.FC = () => {
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-3 px-4 pointer-events-none">
+      <NeuSurface
+        radius="lg"
+        variant="raised-lg"
+        className="w-full max-w-md flex items-center justify-around py-2 px-3 pointer-events-auto border border-white/20 dark:border-black/20"
+      >
+        {navTabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <NavLink
+              key={tab.path}
+              to={tab.path}
+              className={({ isActive }) =>
+                `flex flex-col items-center justify-center py-1.5 px-3 rounded-[var(--radius-md)] transition-all duration-[var(--transition-fast)] ${
+                  isActive
+                    ? 'text-[var(--accent-primary)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <div
+                    className={`w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] transition-all duration-[var(--transition-fast)] ${
+                      isActive ? 'bg-[var(--surface-base)]' : 'bg-transparent'
+                    }`}
+                    style={{
+                      boxShadow: isActive ? 'var(--shadow-pressed)' : 'none',
+                    }}
+                  >
+                    <Icon size={20} />
+                  </div>
+                  <span className="text-[11px] mt-0.5 tracking-tight">{tab.name}</span>
+                </>
+              )}
+            </NavLink>
+          );
+        })}
+      </NeuSurface>
+    </nav>
+  );
+};
