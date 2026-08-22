@@ -221,31 +221,16 @@ export const CartScreen: React.FC = () => {
         <div className="flex-1 flex flex-col my-2">
           {/* Header Bar with Count & Clear Action */}
           <div className="flex items-center justify-between px-1 mb-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                Cart Items ({totals.itemCount})
-              </span>
-              {isDisplayingCheckedOut && (
-                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[var(--accent-success)] text-white">
-                  Generated Bill
-                </span>
-              )}
-            </div>
-            {!isDisplayingCheckedOut ? (
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              Cart Items ({totals.itemCount})
+            </span>
+            {!isDisplayingCheckedOut && (
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(true)}
                 className="text-xs font-semibold text-[var(--accent-danger)] hover:underline flex items-center gap-1"
               >
                 <Trash size={12} /> Clear Cart
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => navigate('/products')}
-                className="text-xs font-semibold text-[var(--accent-primary)] hover:underline flex items-center gap-1"
-              >
-                + Add New Items
               </button>
             )}
           </div>
@@ -290,20 +275,14 @@ export const CartScreen: React.FC = () => {
 
           {/* Primary Generate Bill Button */}
           <NeuButton
-            variant={isDisplayingCheckedOut ? 'neutral' : 'primary'}
+            variant="primary"
             radius="md"
             className="w-full py-3.5 text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg"
-            onClick={isDisplayingCheckedOut ? () => navigate('/products') : handleGenerateBill}
-            disabled={isGenerating}
+            onClick={handleGenerateBill}
+            disabled={isGenerating || isDisplayingCheckedOut}
           >
             <FileText size={18} />
-            <span>
-              {isGenerating
-                ? 'Generating Bill...'
-                : isDisplayingCheckedOut
-                ? '+ Start New Customer Cart'
-                : 'Generate Bill'}
-            </span>
+            <span>{isGenerating ? 'Generating Bill...' : 'Generate Bill'}</span>
           </NeuButton>
         </div>
       )}
