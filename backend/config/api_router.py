@@ -10,6 +10,7 @@ from rest_framework.routers import DefaultRouter
 
 from apps.billing.views import BillViewSet
 from apps.cart.views import CartItemViewSet, CartViewSet
+from apps.core.views import HealthCheckView
 from apps.daily.views import DailyExpenseViewSet, DailySaleViewSet
 from apps.products.views import CategoryViewSet, ProductViewSet
 from apps.sync.views import SyncPullView, SyncPushView, SyncStatusView
@@ -28,6 +29,8 @@ router.register(r"carts", CartViewSet, basename="cart")
 router.register(r"bills", BillViewSet, basename="bill")
 
 urlpatterns = [
+    # Lightweight Health Check
+    path("health/", HealthCheckView.as_view(), name="health-check"),
     # Custom PIN authentication & Profile
     path("auth/login/", PINLoginView.as_view(), name="pin-login"),
     path("auth/logout/", LogoutView.as_view(), name="logout"),

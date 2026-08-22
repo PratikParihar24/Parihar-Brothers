@@ -113,9 +113,16 @@ export const LoginScreen: React.FC = () => {
           </div>
 
           {/* Animated Parihar Brothers Title (no description text) */}
-          <h1 className="text-xl font-black tracking-wider uppercase animate-shimmer-brand">
-            PARIHAR BROTHERS
-          </h1>
+          <div className="flex flex-col items-center gap-1">
+            <h1 className="text-xl font-black tracking-wider uppercase animate-shimmer-brand">
+              PARIHAR BROTHERS
+            </h1>
+            {import.meta.env.DEV && (
+              <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-[var(--accent-warning)] text-black shadow-sm">
+                DEV MODE
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Hero PIN Circle — centered */}
@@ -199,3 +206,4 @@ export const LoginScreen: React.FC = () => {
     </div>
   );
 };
+

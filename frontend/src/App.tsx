@@ -6,11 +6,20 @@ import { ProductsScreen } from './pages/ProductsScreen';
 import { CartScreen } from './pages/CartScreen';
 import { DailyScreen } from './pages/DailyScreen';
 import { ManageScreen } from './pages/ManageScreen';
+import { PrivacyScreen } from './pages/PrivacyScreen';
+import { NotFoundScreen } from './pages/NotFoundScreen';
 import { BottomNav } from './components/BottomNav';
 import { OfflineNotificationBar } from './components/OfflineNotificationBar';
 import { ToastProvider } from './context/ToastContext';
 import { getAuthToken } from './api/client';
 import { syncEngine } from './services/sync';
+import { useThemeStore } from './context/ThemeContext';
+import { usePageTitle } from './hooks/usePageTitle';
+import {
+  setNativeStatusBarTheme,
+  hideNativeSplashScreen,
+  initNativeAppListeners,
+} from './services/nativeService';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,14 +43,18 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 };
 
 const AppLayout: React.FC = () => {
+  usePageTitle();
   const location = useLocation();
   const isLoginPage = location.pathname === '/login';
+  const isPrivacyPage = location.pathname === '/privacy';
+  const hideNav = isLoginPage || isPrivacyPage;
 
   return (
     <div className="min-h-screen flex flex-col w-full">
       <main className="flex-1 flex flex-col w-full">
         <Routes>
           <Route path="/login" element={<LoginScreen />} />
+          <Route path="/privacy" element={<PrivacyScreen />} />
           <Route
             path="/products"
             element={
@@ -75,10 +88,10 @@ const AppLayout: React.FC = () => {
             }
           />
           <Route path="/" element={<Navigate to="/products" replace />} />
-          <Route path="*" element={<Navigate to="/products" replace />} />
+          <Route path="*" element={<NotFoundScreen />} />
         </Routes>
       </main>
-      {!isLoginPage && (
+      {!hideNav && (
         <>
           <OfflineNotificationBar />
           <BottomNav />
@@ -89,10 +102,33 @@ const AppLayout: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  const { theme } = useThemeStore();
+
   useEffect(() => {
-    const cleanup = syncEngine.init();
-    return cleanup;
+    // 1. Initialize Sync Engine
+    const cleanupSync = syncEngine.init();
+
+    // 2. Hide Native Splash Screen once mounted
+    hideNativeSplashScreen();
+
+    // 3. Initialize Native App Lifecycle & Back Button listeners
+    const cleanupNative = initNativeAppListeners({
+      onResume: () => {
+        // Automatically re-evaluate and sync when returning from Android background
+        syncEngine.scheduleDebouncedSync(300);
+      },
+    });
+
+    return () => {
+      cleanupSync();
+      cleanupNative();
+    };
   }, []);
+
+  // Update Native Status Bar whenever user toggles Theme (Light / Dark)
+  useEffect(() => {
+    setNativeStatusBarTheme(theme);
+  }, [theme]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -106,3 +142,4 @@ export const App: React.FC = () => {
 };
 
 export default App;
+
