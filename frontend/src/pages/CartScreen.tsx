@@ -52,19 +52,38 @@ export const CartScreen: React.FC = () => {
     ensureOpenCart();
   }, []);
 
-  // 2. Reactively query active open cart (pure read-only)
+  // 2. Query open cart & most recent cart
   const openCart = useLiveQuery(() => {
     return db.carts.filter((c) => c.status === 'open').first();
   }, []);
 
-  // 3. Reactively query items in this active open cart
-  const cartItems = useLiveQuery(
+  const lastCheckedOutCart = useLiveQuery(() => {
+    return db.carts.filter((c) => c.status === 'checked_out').reverse().sortBy('created_at').then((res) => res[0] || null);
+  }, []);
+
+  // 3. Query items in open cart
+  const openCartItems = useLiveQuery(
     () => {
       if (!openCart) return [];
       return db.cartItems.filter((item) => item.cart === openCart.id).toArray();
     },
     [openCart?.id]
   );
+
+  // 4. Query items in last checked-out cart (for persistence after bill generation)
+  const lastCheckedOutItems = useLiveQuery(
+    () => {
+      if (!lastCheckedOutCart) return [];
+      return db.cartItems.filter((item) => item.cart === lastCheckedOutCart.id).toArray();
+    },
+    [lastCheckedOutCart?.id]
+  );
+
+  // Active display cart: show openCart if it has items, otherwise show last checked-out cart if available
+  const hasOpenItems = (openCartItems && openCartItems.length > 0);
+  const displayCart = hasOpenItems ? openCart : (lastCheckedOutCart || openCart);
+  const cartItems = hasOpenItems ? (openCartItems || []) : (lastCheckedOutItems || openCartItems || []);
+  const isDisplayingCheckedOut = !hasOpenItems && Boolean(lastCheckedOutCart && lastCheckedOutItems && lastCheckedOutItems.length > 0);
 
   const handleCustomerNameChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!openCart) return;
@@ -158,8 +177,9 @@ export const CartScreen: React.FC = () => {
           radius="md"
           icon={<UserCheck size={18} />}
           placeholder="Enter Customer Name (e.g. Rahul, Shop 12)"
-          value={openCart?.customer_name === 'Unknown Customer' ? '' : openCart?.customer_name || ''}
+          value={displayCart?.customer_name === 'Unknown Customer' ? '' : displayCart?.customer_name || ''}
           onChange={handleCustomerNameChange}
+          disabled={isDisplayingCheckedOut}
         />
       </div>
 
@@ -201,16 +221,33 @@ export const CartScreen: React.FC = () => {
         <div className="flex-1 flex flex-col my-2">
           {/* Header Bar with Count & Clear Action */}
           <div className="flex items-center justify-between px-1 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              Cart Items ({totals.itemCount})
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowClearConfirm(true)}
-              className="text-xs font-semibold text-[var(--accent-danger)] hover:underline flex items-center gap-1"
-            >
-              <Trash size={12} /> Clear Cart
-            </button>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                Cart Items ({totals.itemCount})
+              </span>
+              {isDisplayingCheckedOut && (
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[var(--accent-success)] text-white">
+                  Generated Bill
+                </span>
+              )}
+            </div>
+            {!isDisplayingCheckedOut ? (
+              <button
+                type="button"
+                onClick={() => setShowClearConfirm(true)}
+                className="text-xs font-semibold text-[var(--accent-danger)] hover:underline flex items-center gap-1"
+              >
+                <Trash size={12} /> Clear Cart
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate('/products')}
+                className="text-xs font-semibold text-[var(--accent-primary)] hover:underline flex items-center gap-1"
+              >
+                + Add New Items
+              </button>
+            )}
           </div>
 
           {/* List of Cart Items */}
@@ -253,14 +290,20 @@ export const CartScreen: React.FC = () => {
 
           {/* Primary Generate Bill Button */}
           <NeuButton
-            variant="primary"
+            variant={isDisplayingCheckedOut ? 'neutral' : 'primary'}
             radius="md"
             className="w-full py-3.5 text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg"
-            onClick={handleGenerateBill}
-            disabled={isGenerating || isCartEmpty}
+            onClick={isDisplayingCheckedOut ? () => navigate('/products') : handleGenerateBill}
+            disabled={isGenerating}
           >
             <FileText size={18} />
-            <span>{isGenerating ? 'Generating Bill...' : 'Generate Bill'}</span>
+            <span>
+              {isGenerating
+                ? 'Generating Bill...'
+                : isDisplayingCheckedOut
+                ? '+ Start New Customer Cart'
+                : 'Generate Bill'}
+            </span>
           </NeuButton>
         </div>
       )}
