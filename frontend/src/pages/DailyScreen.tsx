@@ -21,7 +21,7 @@ import { NeuButton, NeuSurface } from '../components/neu';
 import { DateNavigator } from '../components/DateNavigator';
 import { EntryRow } from '../components/EntryRow';
 import { EntryModal } from '../components/EntryModal';
-import { formatCurrency } from '../services/billingService';
+import { formatCurrency, formatNumberClean } from '../services/billingService';
 import { useToast } from '../context/ToastContext';
 import {
   formatLocalDate,
@@ -162,7 +162,7 @@ export const DailyScreen: React.FC = () => {
   const currentSummary = summary || defaultSummary;
 
   return (
-    <div className="flex-1 flex flex-col pb-28 max-w-lg mx-auto w-full px-4 animate-fade-in">
+    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] max-w-lg mx-auto w-full px-4 animate-fade-in">
       <AppHeader title="Daily Business" />
 
       {/* 7-Day Centered Date Navigator */}
@@ -245,7 +245,7 @@ export const DailyScreen: React.FC = () => {
           </div>
 
           <span className="text-xs font-bold text-[var(--accent-success)]">
-            +₹{currentSummary.totalSales.toFixed(2)}
+            +₹{formatNumberClean(currentSummary.totalSales)}
           </span>
         </div>
 
@@ -335,7 +335,7 @@ export const DailyScreen: React.FC = () => {
           </div>
 
           <span className="text-xs font-bold text-[var(--accent-danger)]">
-            -₹{currentSummary.totalExpenses.toFixed(2)}
+            -₹{formatNumberClean(currentSummary.totalExpenses)}
           </span>
         </div>
 
@@ -472,8 +472,8 @@ export const DailyScreen: React.FC = () => {
                 }`}
               >
                 {zoomView === 'sale'
-                  ? `+₹${currentSummary.totalSales.toFixed(2)}`
-                  : `-₹${currentSummary.totalExpenses.toFixed(2)}`}
+                  ? `+₹${formatNumberClean(currentSummary.totalSales)}`
+                  : `-₹${formatNumberClean(currentSummary.totalExpenses)}`}
               </span>
             </NeuSurface>
 

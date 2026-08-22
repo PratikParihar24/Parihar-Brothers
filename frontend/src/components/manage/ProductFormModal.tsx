@@ -206,7 +206,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
         category_name: finalCategoryName,
         unit: unitId,
         unit_name: selectedUnit?.name || 'Unit',
-        current_price: priceNum.toFixed(2),
+        current_price: priceNum % 1 === 0 ? priceNum.toString() : priceNum.toFixed(2),
         image: imagePreview,
         aliases,
         is_active: isActive,
@@ -344,7 +344,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
                   inputMode="decimal"
                   step="any"
                   min="0.01"
-                  placeholder="0.00"
+                  placeholder="0"
                   value={price}
                   onChange={(e) => {
                     setPrice(e.target.value);

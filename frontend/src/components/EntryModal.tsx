@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
-import { X, TrendingUp, TrendingDown } from 'lucide-react';
+import { X, TrendingUp, TrendingDown, Trash2 } from 'lucide-react';
 import { NeuSurface, NeuButton, NeuInput } from './neu';
 
 interface EntryModalProps {
@@ -143,7 +143,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 inputMode="decimal"
                 step="any"
                 min="0.01"
-                placeholder="0.00"
+                placeholder="0"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 autoFocus
@@ -194,16 +194,15 @@ export const EntryModal: React.FC<EntryModalProps> = ({
             <div className="flex items-center justify-between pt-2">
               <div>
                 {isEditing && onDelete && (
-                  <NeuButton
+                  <button
                     type="button"
-                    variant="neutral"
-                    radius="md"
-                    className="px-3 py-2 text-xs font-bold text-[var(--accent-danger)]"
+                    className="px-3.5 py-2 text-xs font-bold bg-red-600 hover:bg-red-700 active:scale-95 text-white rounded-[var(--radius-md)] flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-50"
                     onClick={handleDelete}
                     disabled={isSubmitting || isDeleting}
                   >
-                    {isDeleting ? 'Deleting...' : 'Delete'}
-                  </NeuButton>
+                    <Trash2 size={13} />
+                    <span>{isDeleting ? 'Deleting...' : 'Delete'}</span>
+                  </button>
                 )}
               </div>
 

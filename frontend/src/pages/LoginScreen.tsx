@@ -69,9 +69,9 @@ export const LoginScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-md mx-auto w-full relative">
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 max-w-md mx-auto w-full relative pt-[max(1.5rem,calc(env(safe-area-inset-top)+1rem))] pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+1rem))]">
       {/* Top Header — absolute theme toggle */}
-      <div className="absolute top-0 left-0 right-0 max-w-md mx-auto px-6 pt-4 flex justify-end items-center">
+      <div className="absolute top-0 left-0 right-0 max-w-md mx-auto px-6 pt-[max(1rem,calc(env(safe-area-inset-top)+0.5rem))] flex justify-end items-center">
         <NeuButton
           variant="neutral"
           radius="full"

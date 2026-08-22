@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { type DbCartItem, db } from '../db/schema';
-import { calculateLineTotal } from '../services/billingService';
+import { calculateLineTotal, formatNumberClean } from '../services/billingService';
 import { NeuSurface, NeuButton, NeuInput } from './neu';
 import { ProductImage } from './ProductImage';
 
@@ -81,7 +81,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({ item, readOnly = false
               {item.product_name_snapshot}
             </h3>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-              Default ₹{item.default_price_at_time} / {item.unit_name_snapshot || 'unit'}
+              Default ₹{formatNumberClean(item.default_price_at_time)} / {item.unit_name_snapshot || 'unit'}
             </p>
           </div>
         </div>
@@ -159,6 +159,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({ item, readOnly = false
               inputMode="decimal"
               step="0.5"
               min="0"
+              placeholder="0"
               value={sellingPriceInput}
               onChange={(e) => setSellingPriceInput(e.target.value)}
               onBlur={handlePriceBlur}
@@ -171,11 +172,11 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({ item, readOnly = false
       {/* Bottom Subtotal */}
       <div className="flex items-center justify-between pt-1 border-t border-black/5 dark:border-white/5">
         <span className="text-xs text-[var(--text-secondary)]">
-          {qty} × ₹{currentPrice.toFixed(2)}
+          {qty} × ₹{formatNumberClean(currentPrice)}
         </span>
         <div className="text-right">
           <span className="text-base font-extrabold text-[var(--text-hero)]">
-            ₹{lineTotal.toFixed(2)}
+            ₹{formatNumberClean(lineTotal)}
           </span>
         </div>
       </div>

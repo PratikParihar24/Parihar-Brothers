@@ -93,7 +93,7 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
       });
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col bg-[var(--surface-base)] overflow-y-auto p-4 pt-8 pb-6 animate-fade-in">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[var(--surface-base)] overflow-y-auto p-4 pt-[max(1.5rem,calc(env(safe-area-inset-top)+1rem))] pb-[max(1.5rem,calc(env(safe-area-inset-bottom)+1.5rem))] animate-fade-in">
       {/* Toast Feedback on Bottom Center */}
       {toastMessage && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-60 animate-fade-in pointer-events-none">

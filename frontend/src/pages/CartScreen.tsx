@@ -170,7 +170,7 @@ export const CartScreen: React.FC = () => {
   const isCartEmpty = !cartItems || cartItems.length === 0;
 
   return (
-    <div className="flex-1 flex flex-col pb-28 max-w-lg mx-auto w-full px-4 animate-fade-in">
+    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] max-w-lg mx-auto w-full px-4 animate-fade-in">
       <AppHeader title="Cart & Billing" />
 
       {/* Customer Name Input */}

@@ -6,7 +6,6 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: {
     androidScheme: 'https',
-    cleartext: true, // Allows HTTP communication during local LAN development (e.g. 192.168.x.x)
   },
   plugins: {
     SplashScreen: {

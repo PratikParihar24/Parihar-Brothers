@@ -32,10 +32,21 @@ export const calculateLineTotal = (quantity: number | string, transactionPrice: 
 };
 
 /**
- * Formats a currency amount with ₹ symbol and clean 2 decimals if needed.
+ * Formats a number cleanly: whole numbers as integers (e.g. 20), decimals only if fractional (e.g. 20.50).
+ */
+export const formatNumberClean = (val: number | string): string => {
+  const num = typeof val === 'number' ? val : parseFloat(val) || 0;
+  return num % 1 === 0 ? num.toString() : num.toFixed(2);
+};
+
+/**
+ * Formats a currency amount with ₹ symbol and clean whole integers when possible.
  */
 export const formatCurrency = (amount: number | string): string => {
   const val = typeof amount === 'number' ? amount : parseFloat(amount) || 0;
+  if (val % 1 === 0) {
+    return `₹${val.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+  }
   return `₹${val.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 };
 
@@ -110,7 +121,7 @@ export const generateBillSnapshot = async (
     id: billId,
     cart: cart.id,
     customer_name: customerName,
-    total_amount: grandTotal.toFixed(2),
+    total_amount: formatNumberClean(grandTotal),
     status: 'GENERATED',
     generated_at: nowIso,
     created_by: user?.id || null,
@@ -126,8 +137,8 @@ export const generateBillSnapshot = async (
       product_name: item.product_name_snapshot,
       unit_name: item.unit_name_snapshot || 'unit',
       quantity: item.quantity,
-      unit_price: parseFloat(item.transaction_price).toFixed(2),
-      subtotal: lineTotal.toFixed(2),
+      unit_price: formatNumberClean(item.transaction_price),
+      subtotal: formatNumberClean(lineTotal),
       created_at: nowIso,
       updated_at: nowIso,
     };
@@ -220,7 +231,7 @@ export const sanitizeFilename = (name: string): string => {
 /**
  * Creates formatted clean text representation of receipt for WhatsApp sharing.
  */
-export const formatReceiptText = (bill: DbBill, items: DbBillItem[]): string => {
+export const formatReceiptText = (bill: DbBill, _items?: DbBillItem[]): string => {
   const lines: string[] = [];
   lines.push('🧾 *PARIHAR BROTHERS*');
   lines.push(`*Customer:* ${bill.customer_name}`);

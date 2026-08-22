@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import { Minus, Plus, ShoppingCart, RotateCcw, X } from 'lucide-react';
 import { type DbProduct, db } from '../db/schema';
+import { formatNumberClean } from '../services/billingService';
 import { NeuSurface, NeuButton, NeuInput } from './neu';
 import { ProductImage } from './ProductImage';
 
@@ -32,7 +33,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const currentPriceNum = parseFloat(sellingPrice) || 0;
   const isOverridden = Math.abs(currentPriceNum - defaultPriceNum) > 0.001;
-  const totalAmount = (quantity * currentPriceNum).toFixed(2);
+  const totalAmount = formatNumberClean(quantity * currentPriceNum);
 
   const handleMinus = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -129,7 +130,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             {product.name}
           </h3>
           <p className="text-[11px] font-semibold text-[var(--text-secondary)] mt-0.5">
-            ₹{product.current_price} / {product.unit_name || 'Box'}
+            ₹{formatNumberClean(product.current_price)} / {product.unit_name || 'Box'}
           </p>
         </div>
       </NeuSurface>
@@ -155,7 +156,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                     {product.name}
                   </h3>
                   <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                    Default ₹{product.current_price} / {product.unit_name || 'Box'}
+                    Default ₹{formatNumberClean(product.current_price)} / {product.unit_name || 'Box'}
                   </p>
                 </div>
 

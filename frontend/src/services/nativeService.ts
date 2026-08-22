@@ -31,6 +31,7 @@ export const setNativeStatusBarTheme = async (theme: 'light' | 'dark'): Promise<
   if (!isNativePlatform()) return;
 
   try {
+    await StatusBar.setOverlaysWebView({ overlay: false });
     if (theme === 'dark') {
       await StatusBar.setStyle({ style: Style.Dark });
       await StatusBar.setBackgroundColor({ color: '#13161A' });
