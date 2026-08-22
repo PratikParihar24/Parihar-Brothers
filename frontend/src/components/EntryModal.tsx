@@ -38,7 +38,9 @@ export const EntryModal: React.FC<EntryModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       if (initialData) {
-        setAmount(initialData.amount || '');
+        const rawAmt = initialData.amount || '';
+        const cleanAmt = rawAmt.endsWith('.00') ? rawAmt.slice(0, -3) : rawAmt;
+        setAmount(cleanAmt);
         setCustomerName(initialData.customer_name || '');
         setDescription(initialData.description || '');
       } else {
@@ -68,7 +70,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
     setError(null);
     try {
       await onSave({
-        amount: num.toString(),
+        amount: num % 1 === 0 ? num.toString() : num.toFixed(2),
         customer_name: isSale ? customerName.trim() || 'Unknown Customer' : undefined,
         description: description.trim(),
       });
@@ -106,10 +108,10 @@ export const EntryModal: React.FC<EntryModalProps> = ({
         <NeuSurface
           variant="raised-lg"
           radius="lg"
-          className="p-5 flex flex-col gap-3.5 relative border border-white/40 dark:border-black/40"
+          className="p-5 flex flex-col gap-4 relative border border-white/40 dark:border-black/40 shadow-2xl"
         >
           {/* Header */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pb-1 border-b border-black/5 dark:border-white/5">
             <div className="flex items-center gap-2">
               {isSale ? (
                 <TrendingUp size={18} className="text-[var(--accent-success)]" />
@@ -131,7 +133,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
             {/* Amount Field */}
             <div>
               <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block mb-1">
@@ -148,7 +150,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                 onChange={(e) => setAmount(e.target.value)}
                 autoFocus
                 required
-                className="py-2 px-3 text-base font-extrabold text-[var(--text-hero)]"
+                className="py-2.5 px-3.5 text-base font-extrabold text-[var(--text-hero)]"
               />
             </div>
 
@@ -190,28 +192,15 @@ export const EntryModal: React.FC<EntryModalProps> = ({
               </p>
             )}
 
-            {/* Actions */}
-            <div className="flex items-center justify-between pt-2">
-              <div>
-                {isEditing && onDelete && (
-                  <button
-                    type="button"
-                    className="px-3.5 py-2 text-xs font-bold bg-red-600 hover:bg-red-700 active:scale-95 text-white rounded-[var(--radius-md)] flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-50"
-                    onClick={handleDelete}
-                    disabled={isSubmitting || isDeleting}
-                  >
-                    <Trash2 size={13} />
-                    <span>{isDeleting ? 'Deleting...' : 'Delete'}</span>
-                  </button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
+            {/* Action Buttons Section */}
+            <div className="flex flex-col gap-2 pt-2 border-t border-black/5 dark:border-white/5">
+              {/* Primary Actions Row: Cancel & Save */}
+              <div className="flex items-center gap-2.5">
                 <NeuButton
                   type="button"
                   variant="neutral"
                   radius="md"
-                  className="px-4 py-2 text-xs font-semibold"
+                  className="flex-1 py-2.5 text-xs font-bold text-[var(--text-secondary)]"
                   onClick={onClose}
                   disabled={isSubmitting || isDeleting}
                 >
@@ -222,7 +211,7 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                   type="submit"
                   variant="primary"
                   radius="md"
-                  className={`px-5 py-2 text-xs font-bold ${
+                  className={`flex-1 py-2.5 text-xs font-bold ${
                     !isSale ? 'bg-[var(--accent-danger)] text-white' : ''
                   }`}
                   disabled={isSubmitting || isDeleting}
@@ -230,6 +219,19 @@ export const EntryModal: React.FC<EntryModalProps> = ({
                   {isSubmitting ? 'Saving...' : isEditing ? 'Save Changes' : isSale ? '+ Add Sale' : '+ Add Expense'}
                 </NeuButton>
               </div>
+
+              {/* Dedicated Delete Button (Edit Mode Only) */}
+              {isEditing && onDelete && (
+                <button
+                  type="button"
+                  className="w-full py-2 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-500/10 active:scale-[0.99] rounded-[var(--radius-md)] flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 mt-0.5 border border-red-500/20"
+                  onClick={handleDelete}
+                  disabled={isSubmitting || isDeleting}
+                >
+                  <Trash2 size={13} />
+                  <span>{isDeleting ? 'Deleting Entry...' : 'Delete Entry'}</span>
+                </button>
+              )}
             </div>
           </form>
         </NeuSurface>
