@@ -33,26 +33,31 @@ export const CartScreen: React.FC = () => {
   const [previewItems, setPreviewItems] = useState<DbBillItem[]>([]);
   const [isDraftPreview, setIsDraftPreview] = useState<boolean>(false);
 
-  // 1. Reactively query active open cart
-  const openCart = useLiveQuery(async () => {
-    let cart = await db.carts.filter((c) => c.status === 'open').first();
-    if (!cart) {
-      // Lazy create on screen mount if none exists (start with empty customer_name so placeholder shows)
-      const newCartId = crypto.randomUUID();
-      const nowIso = new Date().toISOString();
-      await db.carts.add({
-        id: newCartId,
-        customer_name: '',
-        status: 'open',
-        created_at: nowIso,
-        updated_at: nowIso,
-      });
-      cart = await db.carts.get(newCartId);
-    }
-    return cart;
+  // 1. Ensure an open cart always exists on mount (outside liveQuery)
+  React.useEffect(() => {
+    const ensureOpenCart = async () => {
+      const existing = await db.carts.filter((c) => c.status === 'open').first();
+      if (!existing) {
+        const newCartId = crypto.randomUUID();
+        const nowIso = new Date().toISOString();
+        await db.carts.add({
+          id: newCartId,
+          customer_name: '',
+          status: 'open',
+          created_at: nowIso,
+          updated_at: nowIso,
+        });
+      }
+    };
+    ensureOpenCart();
   }, []);
 
-  // 2. Reactively query items in this active open cart
+  // 2. Reactively query active open cart (pure read-only)
+  const openCart = useLiveQuery(() => {
+    return db.carts.filter((c) => c.status === 'open').first();
+  }, []);
+
+  // 3. Reactively query items in this active open cart
   const cartItems = useLiveQuery(
     () => {
       if (!openCart) return [];
