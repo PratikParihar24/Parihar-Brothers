@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { X } from 'lucide-react';
 
 interface NeuInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   radius?: 'sm' | 'md' | 'lg' | 'full';
@@ -54,6 +55,22 @@ export const NeuInput: React.FC<NeuInputProps> = ({
         }}
         {...props}
       />
+      {props.value && typeof props.value === 'string' && props.value.length > 0 && props.onChange && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            const event = {
+              target: { value: '' },
+              currentTarget: { value: '' },
+            } as React.ChangeEvent<HTMLInputElement>;
+            props.onChange!(event);
+          }}
+          className="ml-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus:outline-none flex-shrink-0"
+        >
+          <X size={14} />
+        </button>
+      )}
     </div>
   );
 };

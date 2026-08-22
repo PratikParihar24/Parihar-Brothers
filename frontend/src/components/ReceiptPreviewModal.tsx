@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import { Download, Share2, ArrowLeft, CheckCircle2, MessageCircle, MoreHorizontal } from 'lucide-react';
 import { type DbBill, type DbBillItem } from '../db/schema';
-import { NeuSurface } from './neu';
+import { NeuSurface, NeuButton } from './neu';
 import { downloadReceiptPdf, shareReceipt } from '../services/receiptExportService';
 
 interface ReceiptPreviewModalProps {
@@ -93,14 +93,14 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
       });
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/75 overflow-y-auto p-4 pt-8 pb-6 animate-fade-in">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[var(--surface-base)] overflow-y-auto p-4 pt-8 pb-6 animate-fade-in">
       {/* Toast Feedback on Bottom Center */}
       {toastMessage && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-60 animate-fade-in pointer-events-none">
           <NeuSurface
             variant="raised-lg"
             radius="full"
-            className="px-4 py-2.5 flex items-center gap-2 text-xs font-extrabold text-[var(--accent-success)] bg-[var(--surface-base)] border border-[var(--accent-success)]/40 shadow-xl"
+            className="px-4 py-2.5 flex items-center gap-2 text-xs font-extrabold text-[var(--accent-success)]"
           >
             <CheckCircle2 size={15} />
             <span>{toastMessage}</span>
@@ -110,51 +110,39 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
 
       {/* Top Navbar — cleanly styled with theme-aware neumorphic design */}
       <div className="w-full max-w-sm mx-auto mb-4 flex items-center justify-between px-1">
-        <button
+        <NeuButton
           type="button"
           onClick={onClose}
-          className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-full transition-all active:scale-95 text-[var(--text-hero)] hover:text-[var(--accent-primary)] cursor-pointer"
-          style={{
-            backgroundColor: 'var(--surface-base)',
-            boxShadow: 'var(--shadow-raised)',
-            border: '1px solid rgba(255,255,255,0.15)',
-          }}
+          radius="full"
+          className="flex items-center gap-1.5 text-xs font-bold px-4 py-2 text-[var(--text-hero)] hover:text-[var(--accent-primary)]"
         >
           <ArrowLeft size={14} className="text-[var(--accent-primary)]" />
           <span>Back to Cart</span>
-        </button>
+        </NeuButton>
 
         {/* Action Icons (Download & Share) */}
         <div className="flex items-center gap-2.5 relative">
-          <button
+          <NeuButton
             type="button"
             onClick={handleDownload}
             disabled={isExporting}
-            className="w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 text-[var(--text-hero)] hover:text-[var(--accent-primary)] cursor-pointer disabled:opacity-50"
-            style={{
-              backgroundColor: 'var(--surface-base)',
-              boxShadow: 'var(--shadow-raised)',
-              border: '1px solid rgba(255,255,255,0.15)',
-            }}
+            radius="full"
+            className="w-9 h-9 !p-0 flex items-center justify-center text-[var(--text-hero)] hover:text-[var(--accent-primary)]"
             title="Download PDF"
           >
             <Download size={15} className="text-[var(--accent-primary)]" />
-          </button>
+          </NeuButton>
 
-          <button
+          <NeuButton
             type="button"
             onClick={() => setShowShareMenu((v) => !v)}
             disabled={isExporting}
-            className="w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-95 text-[var(--text-hero)] hover:text-[var(--accent-success)] cursor-pointer disabled:opacity-50"
-            style={{
-              backgroundColor: 'var(--surface-base)',
-              boxShadow: 'var(--shadow-raised)',
-              border: '1px solid rgba(255,255,255,0.15)',
-            }}
+            radius="full"
+            className="w-9 h-9 !p-0 flex items-center justify-center text-[var(--text-hero)] hover:text-[var(--accent-success)]"
             title="Share Options"
           >
             <Share2 size={15} className="text-[var(--accent-success)]" />
-          </button>
+          </NeuButton>
 
           {/* Share Options Popup Menu */}
           {showShareMenu && (

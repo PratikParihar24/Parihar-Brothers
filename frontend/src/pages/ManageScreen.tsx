@@ -128,6 +128,23 @@ export const ManageScreen: React.FC = () => {
   const allDexieCategories = useLiveQuery(() => db.categories.toArray(), []);
   const allDexieUnits = useLiveQuery(() => db.units.toArray(), []);
 
+  // 3.5 Enrich products for smart search (initials, flattened aliases)
+  const enrichedProducts = useMemo(() => {
+    if (!allDexieProducts) return [];
+    return allDexieProducts.map(p => {
+      const words = p.name.toLowerCase().split(/[\s\-]+/);
+      const initials = words.map(w => w[0]).join('');
+      const aliasesText = (p.aliases || []).map(a => a.alias).join(' ');
+      return {
+        ...p,
+        _search: {
+          initials,
+          aliasesText,
+        }
+      };
+    });
+  }, [allDexieProducts]);
+
   // Ensure default fallback categories and units exist
   const categoriesList: DbCategory[] = useMemo(() => {
     if (allDexieCategories && allDexieCategories.length > 0) {
@@ -169,24 +186,25 @@ export const ManageScreen: React.FC = () => {
 
   // 5. Configure Fuse.js Fuzzy Search
   const fuse = useMemo(() => {
-    if (!allDexieProducts || allDexieProducts.length === 0) return null;
-    return new Fuse(allDexieProducts, {
+    if (!enrichedProducts || enrichedProducts.length === 0) return null;
+    return new Fuse(enrichedProducts, {
       keys: [
-        { name: 'name', weight: 0.6 },
-        { name: 'aliases.alias', weight: 0.3 },
-        { name: 'category_name', weight: 0.1 },
+        { name: 'name', weight: 2.0 },
+        { name: '_search.aliasesText', weight: 1.5 },
+        { name: '_search.initials', weight: 1.0 },
+        { name: 'category_name', weight: 0.5 },
       ],
-      threshold: 0.35,
+      threshold: 0.4,
       ignoreLocation: true,
-      minMatchCharLength: 2,
+      useExtendedSearch: true,
     });
-  }, [allDexieProducts]);
+  }, [enrichedProducts]);
 
   // 6. Filter products based on search, status, and category
   const filteredProducts = useMemo(() => {
-    if (!allDexieProducts) return [];
+    if (!enrichedProducts) return [];
 
-    let list = allDexieProducts;
+    let list = enrichedProducts;
 
     // Apply Search
     if (debouncedQuery && fuse) {
@@ -209,7 +227,7 @@ export const ManageScreen: React.FC = () => {
     }
 
     return list;
-  }, [allDexieProducts, debouncedQuery, statusFilter, selectedCategory, fuse]);
+  }, [enrichedProducts, debouncedQuery, statusFilter, selectedCategory, fuse]);
 
   // 7. Group filtered products by Category
   const groupedProducts = useMemo(() => {

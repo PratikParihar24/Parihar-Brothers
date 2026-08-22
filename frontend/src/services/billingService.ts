@@ -234,18 +234,6 @@ export const formatReceiptText = (bill: DbBill, items: DbBillItem[]): string => 
     });
     lines.push(`*Date:* ${dateStr}`);
   }
-  lines.push('────────────────────────');
-
-  items.forEach((item) => {
-    lines.push(
-      `• ${item.product_name} × ${item.quantity} ${item.unit_name} @ ₹${item.unit_price} = *₹${item.subtotal}*`
-    );
-  });
-
-  lines.push('────────────────────────');
-  lines.push(`*TOTAL AMOUNT:* ₹${bill.total_amount}`);
-  lines.push('────────────────────────');
-  lines.push('Thank you for your business!');
 
   return lines.join('\n');
 };

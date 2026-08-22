@@ -86,6 +86,23 @@ export const ProductsScreen: React.FC = () => {
     []
   );
 
+  // 3.5 Enrich products for smart search (initials, flattened aliases)
+  const enrichedProducts = useMemo(() => {
+    if (!allDexieProducts) return [];
+    return allDexieProducts.map(p => {
+      const words = p.name.toLowerCase().split(/[\s\-]+/);
+      const initials = words.map(w => w[0]).join('');
+      const aliasesText = (p.aliases || []).map(a => a.alias).join(' ');
+      return {
+        ...p,
+        _search: {
+          initials,
+          aliasesText,
+        }
+      };
+    });
+  }, [allDexieProducts]);
+
   // 4. Derive Dynamic Categories list from active products
   const dynamicCategories = useMemo(() => {
     if (!allDexieProducts) return ['All'];
@@ -98,22 +115,25 @@ export const ProductsScreen: React.FC = () => {
 
   // 5. Initialize Fuzzy Search (Fuse.js)
   const fuse = useMemo(() => {
-    if (!allDexieProducts || allDexieProducts.length === 0) return null;
-    return new Fuse(allDexieProducts, {
+    if (!enrichedProducts || enrichedProducts.length === 0) return null;
+    return new Fuse(enrichedProducts, {
       keys: [
-        { name: 'name', weight: 0.6 },
-        { name: 'aliases', weight: 0.4 },
+        { name: 'name', weight: 2.0 },
+        { name: '_search.aliasesText', weight: 1.5 },
+        { name: '_search.initials', weight: 1.0 },
+        { name: 'category_name', weight: 0.5 },
       ],
-      threshold: 0.35,
+      threshold: 0.4,
       ignoreLocation: true,
+      useExtendedSearch: true,
     });
-  }, [allDexieProducts]);
+  }, [enrichedProducts]);
 
   // 6. Filter products based on search query & selected category
   const filteredProducts = useMemo(() => {
-    if (!allDexieProducts) return [];
+    if (!enrichedProducts) return [];
 
-    let list = allDexieProducts;
+    let list = enrichedProducts;
 
     if (debouncedQuery && fuse) {
       const results = fuse.search(debouncedQuery);
@@ -127,7 +147,7 @@ export const ProductsScreen: React.FC = () => {
     }
 
     return list;
-  }, [allDexieProducts, debouncedQuery, selectedCategory, fuse]);
+  }, [enrichedProducts, debouncedQuery, selectedCategory, fuse]);
 
   const handleAddToCartSuccess = (productName: string) => {
     showCartToast(productName, () => navigate('/cart'));
