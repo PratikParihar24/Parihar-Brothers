@@ -166,12 +166,18 @@ REST_FRAMEWORK = {
 
 # ── CORS ──────────────────────────────────────────────────────────────────────
 # In development (DEBUG=True), allow localhost and Capacitor origins
-# In production, require explicit CORS_ALLOWED_ORIGINS from environment (e.g. Vercel domain)
+# In production, require explicit CORS_ALLOWED_ORIGINS from environment or match vercel.app domains
 CORS_ALLOWED_ORIGINS = config(
     "CORS_ALLOWED_ORIGINS",
     default="http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,https://localhost,capacitor://localhost",
     cast=Csv(),
 )
+
+# Automatically allow all Vercel deployment and preview subdomains (*.vercel.app)
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https:\/\/.*\.vercel\.app$",
+]
+
 if DEBUG:
     CORS_ALLOW_ALL_ORIGINS = config("CORS_ALLOW_ALL_ORIGINS", default=True, cast=bool)
 else:
