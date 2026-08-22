@@ -45,7 +45,7 @@ export interface DbPriceHistory {
 export interface DbCart {
   id: string; // UUID
   customer_name: string;
-  status: 'open' | 'checked_out' | 'voided';
+  status: 'open' | 'billed' | 'checked_out' | 'voided';
   created_by?: number | null;
   created_at?: string;
   updated_at?: string;

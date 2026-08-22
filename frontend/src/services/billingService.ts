@@ -187,19 +187,10 @@ export const generateBillSnapshot = async (
       await db.bills.add(billRecord);
       await db.billItems.bulkAdd(billItemRecords);
 
-      // 2. Mark current Cart as checked_out
+      // 2. Mark current Cart as 'billed' — keeps items visible on CartScreen
+      // A fresh open cart is created only when the next item is added from ProductsScreen
       await db.carts.update(cart.id, {
-        status: 'checked_out',
-        updated_at: nowIso,
-      });
-
-      // 3. Create fresh new OPEN Cart for the next customer
-      const nextCartId = crypto.randomUUID();
-      await db.carts.add({
-        id: nextCartId,
-        customer_name: 'Unknown Customer',
-        status: 'open',
-        created_at: nowIso,
+        status: 'billed',
         updated_at: nowIso,
       });
 

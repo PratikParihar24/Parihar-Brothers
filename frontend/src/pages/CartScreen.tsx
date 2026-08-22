@@ -33,11 +33,12 @@ export const CartScreen: React.FC = () => {
   const [previewItems, setPreviewItems] = useState<DbBillItem[]>([]);
   const [isDraftPreview, setIsDraftPreview] = useState<boolean>(false);
 
-  // 1. Ensure an open cart always exists on mount (outside liveQuery)
+  // 1. Ensure an open cart exists on mount (only if none and no billed cart to show)
   React.useEffect(() => {
-    const ensureOpenCart = async () => {
-      const existing = await db.carts.filter((c) => c.status === 'open').first();
-      if (!existing) {
+    const ensureActiveCart = async () => {
+      const open = await db.carts.filter((c) => c.status === 'open').first();
+      const billed = await db.carts.filter((c) => c.status === 'billed').last();
+      if (!open && !billed) {
         const newCartId = crypto.randomUUID();
         const nowIso = new Date().toISOString();
         await db.carts.add({
@@ -49,41 +50,45 @@ export const CartScreen: React.FC = () => {
         });
       }
     };
-    ensureOpenCart();
+    ensureActiveCart();
   }, []);
 
-  // 2. Query open cart & most recent cart
-  const openCart = useLiveQuery(() => {
-    return db.carts.filter((c) => c.status === 'open').first();
+  // Start New Cart — resets the billed cart and creates a fresh open one
+  const handleStartNewCart = async () => {
+    const nowIso = new Date().toISOString();
+    // Mark all billed carts as checked_out so they don't appear again
+    const billedCarts = await db.carts.filter((c) => c.status === 'billed').toArray();
+    for (const c of billedCarts) {
+      await db.carts.update(c.id, { status: 'checked_out', updated_at: nowIso });
+    }
+    // Create fresh open cart
+    await db.carts.add({
+      id: crypto.randomUUID(),
+      customer_name: '',
+      status: 'open',
+      created_at: nowIso,
+      updated_at: nowIso,
+    });
+    showToast('New cart started!');
+  };
+
+  // 2. Reactively query: prefer open cart, fall back to most recent billed cart
+  const openCart = useLiveQuery(async () => {
+    const open = await db.carts.filter((c) => c.status === 'open').first();
+    if (open) return open;
+    return db.carts.filter((c) => c.status === 'billed').last();
   }, []);
 
-  const lastCheckedOutCart = useLiveQuery(() => {
-    return db.carts.filter((c) => c.status === 'checked_out').reverse().sortBy('created_at').then((res) => res[0] || null);
-  }, []);
+  const isBilledView = openCart?.status === 'billed';
 
-  // 3. Query items in open cart
-  const openCartItems = useLiveQuery(
+  // 3. Reactively query items in this active open cart
+  const cartItems = useLiveQuery(
     () => {
       if (!openCart) return [];
       return db.cartItems.filter((item) => item.cart === openCart.id).toArray();
     },
     [openCart?.id]
   );
-
-  // 4. Query items in last checked-out cart (for persistence after bill generation)
-  const lastCheckedOutItems = useLiveQuery(
-    () => {
-      if (!lastCheckedOutCart) return [];
-      return db.cartItems.filter((item) => item.cart === lastCheckedOutCart.id).toArray();
-    },
-    [lastCheckedOutCart?.id]
-  );
-
-  // Active display cart: show openCart if it has items, otherwise show last checked-out cart if available
-  const hasOpenItems = (openCartItems && openCartItems.length > 0);
-  const displayCart = hasOpenItems ? openCart : (lastCheckedOutCart || openCart);
-  const cartItems = hasOpenItems ? (openCartItems || []) : (lastCheckedOutItems || openCartItems || []);
-  const isDisplayingCheckedOut = !hasOpenItems && Boolean(lastCheckedOutCart && lastCheckedOutItems && lastCheckedOutItems.length > 0);
 
   const handleCustomerNameChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!openCart) return;
@@ -168,7 +173,7 @@ export const CartScreen: React.FC = () => {
     <div className="flex-1 flex flex-col pb-28 max-w-lg mx-auto w-full px-4 animate-fade-in">
       <AppHeader title="Cart & Billing" />
 
-      {/* Customer Name Input (Starts empty with placeholder) */}
+      {/* Customer Name Input */}
       <div className="my-2">
         <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1 px-1">
           Customer Name
@@ -177,11 +182,11 @@ export const CartScreen: React.FC = () => {
           radius="md"
           icon={<UserCheck size={18} />}
           placeholder="Enter Customer Name (e.g. Rahul, Shop 12)"
-          value={displayCart?.customer_name === 'Unknown Customer' ? '' : displayCart?.customer_name || ''}
+          value={openCart?.customer_name === 'Unknown Customer' ? '' : openCart?.customer_name || ''}
           onChange={handleCustomerNameChange}
-          disabled={isDisplayingCheckedOut}
         />
       </div>
+
 
       {/* Cart Content: Empty State vs Line Items */}
       {isCartEmpty ? (
@@ -222,9 +227,9 @@ export const CartScreen: React.FC = () => {
           {/* Header Bar with Count & Clear Action */}
           <div className="flex items-center justify-between px-1 mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              Cart Items ({totals.itemCount})
+              {isBilledView ? 'Billed Items' : 'Cart Items'} ({totals.itemCount})
             </span>
-            {!isDisplayingCheckedOut && (
+            {!isBilledView && (
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(true)}
@@ -235,18 +240,19 @@ export const CartScreen: React.FC = () => {
             )}
           </div>
 
-          {/* List of Cart Items */}
+          {/* List of Cart Items (read-only when billed) */}
           <div className="space-y-1">
-            {cartItems.map((item) => (
+            {cartItems?.map((item) => (
               <CartItemRow
                 key={item.id}
                 item={item}
+                readOnly={isBilledView}
                 onRemoveToast={(name) => showToast(`Removed ${name}`)}
               />
             ))}
           </div>
 
-          {/* Prominent Hero Grand Total Card */}
+          {/* Grand Total Card */}
           <NeuSurface
             variant="raised-lg"
             radius="md"
@@ -273,17 +279,43 @@ export const CartScreen: React.FC = () => {
             </NeuButton>
           </NeuSurface>
 
-          {/* Primary Generate Bill Button */}
+          {/* Generate Bill — always visible */}
           <NeuButton
             variant="primary"
             radius="md"
             className="w-full py-3.5 text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg"
             onClick={handleGenerateBill}
-            disabled={isGenerating || isDisplayingCheckedOut}
+            disabled={isGenerating || isCartEmpty}
           >
             <FileText size={18} />
             <span>{isGenerating ? 'Generating Bill...' : 'Generate Bill'}</span>
           </NeuButton>
+
+          {/* Compact post-bill strip — only shown after bill is generated */}
+          {isBilledView && (
+            <div className="flex items-center justify-between mt-2 px-3 py-2.5 rounded-xl bg-[var(--accent-success)]/10 border border-[var(--accent-success)]/25">
+              <div className="flex items-center gap-2">
+                <div className="w-5 h-5 rounded-full bg-[var(--accent-success)] flex items-center justify-center shrink-0">
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                    <path d="M2 5l2 2 4-4" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <span className="text-xs font-bold text-[var(--accent-success)]">Bill Generated</span>
+                  <span className="text-[10px] text-[var(--text-secondary)] ml-1.5">Ready for next customer</span>
+                </div>
+              </div>
+              <NeuButton
+                variant="primary"
+                radius="md"
+                className="px-3 py-1.5 text-xs font-bold flex items-center gap-1 shrink-0"
+                onClick={handleStartNewCart}
+              >
+                <ShoppingCart size={12} />
+                <span>New Cart</span>
+              </NeuButton>
+            </div>
+          )}
         </div>
       )}
 
