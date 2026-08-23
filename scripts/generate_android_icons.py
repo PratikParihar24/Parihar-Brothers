@@ -1,5 +1,5 @@
 import os
-from PIL import Image, ImageOps, ImageDraw
+from PIL import Image, ImageOps
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOGO_PATH = os.path.join(BASE_DIR, "frontend", "src", "assets", "logo.png")
@@ -37,7 +37,9 @@ SPLASH_SIZES = {
 
 
 def make_round_icon(img):
+    # Mask to circle
     mask = Image.new("L", img.size, 0)
+    from PIL import ImageDraw
     draw = ImageDraw.Draw(mask)
     draw.ellipse((0, 0) + img.size, fill=255)
     output = img.copy()
@@ -54,9 +56,12 @@ def generate_icons():
         folder_path = os.path.join(RES_DIR, folder)
         os.makedirs(folder_path, exist_ok=True)
 
-        canvas = Image.new("RGBA", size, (0, 0, 0, 0))
-        logo_resized = logo.resize(size, Image.LANCZOS)
-        canvas.paste(logo_resized, (0, 0), logo_resized)
+        # Standard launcher icon (with soft padding)
+        canvas = Image.new("RGBA", size, (255, 255, 255, 0))
+        # Keep aspect ratio
+        logo_resized = ImageOps.contain(logo, (int(size[0] * 0.9), int(size[1] * 0.9)))
+        offset = ((size[0] - logo_resized.width) // 2, (size[1] - logo_resized.height) // 2)
+        canvas.paste(logo_resized, offset, logo_resized)
         
         # Save ic_launcher.png
         canvas.save(os.path.join(folder_path, "ic_launcher.png"), "PNG")
@@ -72,25 +77,25 @@ def generate_icons():
         os.makedirs(folder_path, exist_ok=True)
 
         canvas = Image.new("RGBA", size, (0, 0, 0, 0))
-        # Adaptive safe zone: ~72x72 in 108x108 (approx 66-70%)
-        inner_dim = int(size[0] * 0.72)
-        logo_resized = logo.resize((inner_dim, inner_dim), Image.LANCZOS)
-        offset = ((size[0] - inner_dim) // 2, (size[1] - inner_dim) // 2)
+        # Adaptive safe zone is ~66% of total dimensions
+        inner_size = int(size[0] * 0.65)
+        logo_resized = ImageOps.contain(logo, (inner_size, inner_size))
+        offset = ((size[0] - logo_resized.width) // 2, (size[1] - logo_resized.height) // 2)
         canvas.paste(logo_resized, offset, logo_resized)
 
         canvas.save(os.path.join(folder_path, "ic_launcher_foreground.png"), "PNG")
         print(f"Generated {folder}/ic_launcher_foreground.png ({size[0]}x{size[1]})")
 
-    # 3. Generate Splash screens with smooth #E8ECEF background
-    bg_color = (232, 236, 239, 255)  # Soft Neumorphic background
+    # 3. Generate Splash screens
+    bg_color = (232, 236, 239, 255) # #E8ECEF
     for folder, size in SPLASH_SIZES.items():
         folder_path = os.path.join(RES_DIR, folder)
         os.makedirs(folder_path, exist_ok=True)
 
         canvas = Image.new("RGBA", size, bg_color)
-        target_logo_width = min(int(min(size) * 0.50), 450)
-        logo_resized = logo.resize((target_logo_width, target_logo_width), Image.LANCZOS)
-        offset = ((size[0] - target_logo_width) // 2, (size[1] - target_logo_width) // 2)
+        target_logo_width = min(int(min(size) * 0.45), 400)
+        logo_resized = ImageOps.contain(logo, (target_logo_width, target_logo_width))
+        offset = ((size[0] - logo_resized.width) // 2, (size[1] - logo_resized.height) // 2)
         canvas.paste(logo_resized, offset, logo_resized)
 
         canvas.save(os.path.join(folder_path, "splash.png"), "PNG")
