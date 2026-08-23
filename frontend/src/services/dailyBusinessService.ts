@@ -18,22 +18,63 @@ export interface DailySummary {
 }
 
 /**
- * Returns formatted initials and display color for a creator.
- * E.g. "Pratik Parihar" -> "PP", "Rahul S." -> "RS"
+ * Returns formatted initials for a user with custom collision overrides.
+ * Custom Overrides:
+ * - Prakash Parihar -> "PR"
+ * - Pratik Parihar -> "PY"
+ * - Prince Parihar -> "PC"
+ * General:
+ * - "Akash Parihar" -> "AP"
+ * - First letter of First Name + First letter of Last Name (e.g. "Rohit Sharma" -> "RS")
  */
-export const getUserAttribution = (fullName?: string, username?: string): { initials: string; name: string } => {
-  const name = fullName?.trim() || username?.trim() || 'Staff';
-  const parts = name.split(/\s+/).filter(Boolean);
-
-  let initials = 'PB';
-  if (parts.length >= 2) {
-    initials = `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  } else if (parts.length === 1 && parts[0].length >= 2) {
-    initials = parts[0].slice(0, 2).toUpperCase();
-  } else if (parts.length === 1) {
-    initials = parts[0][0].toUpperCase();
+export const getUserInitials = (fullName?: string, username?: string): string => {
+  let name = (fullName || username || '').trim();
+  if (!name || name.toLowerCase() === 'staff') {
+    const current = getStoredUser();
+    if (current?.full_name) {
+      name = current.full_name;
+    } else {
+      return 'PB';
+    }
   }
 
+  const normalized = name.toLowerCase();
+
+  // Custom overrides for specific family members to prevent PP collisions
+  if (normalized.includes('prakash')) {
+    return 'PR';
+  }
+  if (normalized.includes('pratik')) {
+    return 'PY';
+  }
+  if (normalized.includes('prince')) {
+    return 'PC';
+  }
+
+  // General rule: Initials of first name and last name/surname
+  const parts = name.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  } else if (parts.length === 1 && parts[0].length >= 2) {
+    return parts[0].slice(0, 2).toUpperCase();
+  } else if (parts.length === 1) {
+    return parts[0][0].toUpperCase();
+  }
+
+  return 'PB';
+};
+
+/**
+ * Returns formatted initials and display name for a creator.
+ */
+export const getUserAttribution = (fullName?: string, username?: string): { initials: string; name: string } => {
+  let name = (fullName || username || '').trim();
+  if (!name || name.toLowerCase() === 'staff') {
+    const current = getStoredUser();
+    name = current?.full_name || current?.username || 'Staff';
+  }
+
+  const initials = getUserInitials(name);
   return { initials, name };
 };
 

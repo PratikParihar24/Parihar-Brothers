@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { NeuButton, NeuInput, NeuSurface } from './neu';
 import { authApi, getStoredUser, type UserProfile } from '../api/client';
+import { getUserInitials } from '../services/dailyBusinessService';
 import { useSyncStatus } from '../hooks/useSyncStatus';
 import { useNavigate } from 'react-router-dom';
 
@@ -155,7 +156,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
           <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-[var(--accent-primary)] text-white font-extrabold flex items-center justify-center text-sm shadow-md select-none">
-                {currentUser?.full_name?.slice(0, 2).toUpperCase() || 'PB'}
+                {getUserInitials(currentUser?.full_name, currentUser?.username)}
               </div>
               <div>
                 <p className="text-xs font-black text-[var(--text-hero)]">

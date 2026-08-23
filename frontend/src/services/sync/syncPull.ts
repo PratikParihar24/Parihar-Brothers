@@ -14,7 +14,7 @@ import {
   type DbDailySale,
   type DbDailyExpense,
 } from '../../db/schema';
-import { apiClient, getAuthToken } from '../../api/client';
+import { apiClient, getAuthToken, getStoredUser } from '../../api/client';
 import { getLastPullTimestamp, setLastPullTimestamp } from './syncUtils';
 import { syncDailyBalance } from '../dailyBusinessService';
 import { type SyncPullResponse } from './syncTypes';
@@ -173,6 +173,9 @@ export const syncPull = async (deviceId: string): Promise<PullResult> => {
     breakdown.bill_items = changes.bill_items.length;
   }
 
+  const currentUser = getStoredUser();
+  const fallbackCreatorName = currentUser?.full_name || currentUser?.username || 'Staff';
+
   if (changes.daily_sales && changes.daily_sales.length > 0) {
     await db.transaction('rw', db.dailySales, async () => {
       for (const s of changes.daily_sales) {
@@ -185,7 +188,7 @@ export const syncPull = async (deviceId: string): Promise<PullResult> => {
           is_offline_origin: s.is_offline_origin ?? false,
           device_id: s.device_id,
           created_by: s.created_by || null,
-          creator_name: s.creator_name || 'Staff',
+          creator_name: s.created_by_name || s.creator_name || fallbackCreatorName,
           created_at: s.created_at,
           updated_at: s.updated_at,
         };
@@ -207,7 +210,7 @@ export const syncPull = async (deviceId: string): Promise<PullResult> => {
           is_offline_origin: e.is_offline_origin ?? false,
           device_id: e.device_id,
           created_by: e.created_by || null,
-          creator_name: e.creator_name || 'Staff',
+          creator_name: e.created_by_name || e.creator_name || fallbackCreatorName,
           created_at: e.created_at,
           updated_at: e.updated_at,
         };

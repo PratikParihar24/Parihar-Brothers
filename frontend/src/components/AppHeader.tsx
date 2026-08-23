@@ -4,6 +4,7 @@ import { useThemeStore } from '../context/ThemeContext';
 import { NeuButton, NeuSurface } from './neu';
 import { getStoredUser } from '../api/client';
 import { ProfileModal } from './ProfileModal';
+import { getUserInitials } from '../services/dailyBusinessService';
 import logoImg from '../assets/logo.png';
 
 interface AppHeaderProps {
@@ -22,15 +23,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   const [isProfileOpen, setIsProfileOpen] = useState<boolean>(false);
   const user = getStoredUser();
 
-  const userInitials = user?.full_name
-    ? user.full_name
-        .split(' ')
-        .filter(Boolean)
-        .map((p) => p[0])
-        .slice(0, 2)
-        .join('')
-        .toUpperCase()
-    : 'PB';
+  const userInitials = getUserInitials(user?.full_name, user?.username);
 
   return (
     <>
