@@ -170,12 +170,12 @@ export const CartScreen: React.FC = () => {
   const isCartEmpty = !cartItems || cartItems.length === 0;
 
   return (
-    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] max-w-lg mx-auto w-full px-4 animate-fade-in">
-      <AppHeader title="Cart & Billing" />
+    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] md:pb-8 max-w-lg md:max-w-6xl mx-auto w-full px-4 md:px-8 animate-fade-in">
+      <AppHeader title="Cart & Billing" subtitle="Create customer orders and generate instant bills" />
 
       {/* Customer Name Input */}
-      <div className="my-2">
-        <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1 px-1">
+      <div className="my-2 md:my-4 max-w-xl">
+        <label className="text-[11px] md:text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1 px-1">
           Customer Name
         </label>
         <NeuInput
@@ -194,7 +194,7 @@ export const CartScreen: React.FC = () => {
           <NeuSurface
             variant="raised"
             radius="lg"
-            className="p-8 max-w-xs flex flex-col items-center gap-3 w-full"
+            className="p-8 max-w-sm flex flex-col items-center gap-3 w-full"
           >
             <div
               className="w-14 h-14 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
@@ -223,99 +223,107 @@ export const CartScreen: React.FC = () => {
           </NeuSurface>
         </div>
       ) : (
-        <div className="flex-1 flex flex-col my-2">
-          {/* Header Bar with Count & Clear Action */}
-          <div className="flex items-center justify-between px-1 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              {isBilledView ? 'Billed Items' : 'Cart Items'} ({totals.itemCount})
-            </span>
-            {!isBilledView && (
-              <button
-                type="button"
-                onClick={() => setShowClearConfirm(true)}
-                className="text-xs font-semibold text-[var(--accent-danger)] hover:underline flex items-center gap-1"
-              >
-                <Trash size={12} /> Clear Cart
-              </button>
-            )}
-          </div>
-
-          {/* List of Cart Items (read-only when billed) */}
-          <div className="space-y-1">
-            {cartItems?.map((item) => (
-              <CartItemRow
-                key={item.id}
-                item={item}
-                readOnly={isBilledView}
-                onRemoveToast={(name) => showToast(`Removed ${name}`)}
-              />
-            ))}
-          </div>
-
-          {/* Grand Total Card */}
-          <NeuSurface
-            variant="raised-lg"
-            radius="md"
-            className="p-4 my-4 flex items-center justify-between"
-          >
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block">
-                Grand Total ({totals.totalQuantity} items)
+        <div className="flex-1 flex flex-col lg:grid lg:grid-cols-12 lg:gap-8 my-2 items-start">
+          {/* Left Column on Desktop (Items List) */}
+          <div className="w-full lg:col-span-7 flex flex-col">
+            {/* Header Bar with Count & Clear Action */}
+            <div className="flex items-center justify-between px-1 mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                {isBilledView ? 'Billed Items' : 'Cart Items'} ({totals.itemCount})
               </span>
-              <span className="text-2xl font-extrabold text-[var(--accent-success)] tracking-tight">
-                {totals.formattedGrandTotal}
-              </span>
+              {!isBilledView && (
+                <button
+                  type="button"
+                  onClick={() => setShowClearConfirm(true)}
+                  className="text-xs font-semibold text-[var(--accent-danger)] hover:underline flex items-center gap-1"
+                >
+                  <Trash size={12} /> Clear Cart
+                </button>
+              )}
             </div>
 
-            <NeuButton
-              variant="neutral"
-              radius="sm"
-              className="px-3 py-2 text-xs font-bold flex items-center gap-1"
-              onClick={handleOpenDraftPreview}
-              title="Quick Preview Receipt"
+            {/* List of Cart Items (read-only when billed) */}
+            <div className="space-y-1">
+              {cartItems?.map((item) => (
+                <CartItemRow
+                  key={item.id}
+                  item={item}
+                  readOnly={isBilledView}
+                  onRemoveToast={(name) => showToast(`Removed ${name}`)}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Right Column on Desktop (Sticky Summary & Checkout Card) */}
+          <div className="w-full lg:col-span-5 lg:sticky lg:top-6 flex flex-col mt-4 lg:mt-0">
+            {/* Grand Total Card */}
+            <NeuSurface
+              variant="raised-lg"
+              radius="md"
+              className="p-5 flex flex-col gap-4 mb-4"
             >
-              <Eye size={14} />
-              <span>Preview</span>
-            </NeuButton>
-          </NeuSurface>
-
-          {/* Generate Bill — always visible */}
-          <NeuButton
-            variant="primary"
-            radius="md"
-            className="w-full py-3.5 text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg"
-            onClick={handleGenerateBill}
-            disabled={isGenerating || isCartEmpty}
-          >
-            <FileText size={18} />
-            <span>{isGenerating ? 'Generating Bill...' : 'Generate Bill'}</span>
-          </NeuButton>
-
-          {/* Compact post-bill strip — only shown after bill is generated */}
-          {isBilledView && (
-            <div className="flex items-center justify-between mt-2 px-3 py-2.5 rounded-xl bg-[var(--accent-success)]/10 border border-[var(--accent-success)]/25">
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full bg-[var(--accent-success)] flex items-center justify-center shrink-0">
-                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                    <path d="M2 5l2 2 4-4" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                </div>
+              <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-[var(--accent-success)]">Bill Generated</span>
-                  <span className="text-[10px] text-[var(--text-secondary)] ml-1.5">Ready for next customer</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] block">
+                    Grand Total ({totals.totalQuantity} items)
+                  </span>
+                  <span className="text-2xl lg:text-3xl font-extrabold text-[var(--accent-success)] tracking-tight">
+                    {totals.formattedGrandTotal}
+                  </span>
                 </div>
+
+                <NeuButton
+                  variant="neutral"
+                  radius="sm"
+                  className="px-3 py-2 text-xs font-bold flex items-center gap-1"
+                  onClick={handleOpenDraftPreview}
+                  title="Quick Preview Receipt"
+                >
+                  <Eye size={14} />
+                  <span>Preview</span>
+                </NeuButton>
               </div>
+
+              {/* Generate Bill — always visible */}
               <NeuButton
                 variant="primary"
                 radius="md"
-                className="px-3 py-1.5 text-xs font-bold flex items-center gap-1 shrink-0"
-                onClick={handleStartNewCart}
+                className="w-full py-3.5 text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg"
+                onClick={handleGenerateBill}
+                disabled={isGenerating || isCartEmpty}
               >
-                <ShoppingCart size={12} />
-                <span>New Cart</span>
+                <FileText size={18} />
+                <span>{isGenerating ? 'Generating Bill...' : 'Generate Bill'}</span>
               </NeuButton>
-            </div>
-          )}
+            </NeuSurface>
+
+            {/* Compact post-bill strip — only shown after bill is generated */}
+            {isBilledView && (
+              <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-[var(--accent-success)]/10 border border-[var(--accent-success)]/25">
+                <div className="flex items-center gap-2">
+                  <div className="w-5 h-5 rounded-full bg-[var(--accent-success)] flex items-center justify-center shrink-0">
+                    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                      <path d="M2 5l2 2 4-4" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <span className="text-xs font-bold text-[var(--accent-success)]">Bill Generated</span>
+                    <span className="text-[10px] text-[var(--text-secondary)] ml-1.5">Ready for next customer</span>
+                  </div>
+                </div>
+                <NeuButton
+                  variant="primary"
+                  radius="md"
+                  className="px-3 py-1.5 text-xs font-bold flex items-center gap-1 shrink-0"
+                  onClick={handleStartNewCart}
+                >
+                  <ShoppingCart size={12} />
+                  <span>New Cart</span>
+                </NeuButton>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

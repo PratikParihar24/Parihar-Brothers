@@ -9,6 +9,7 @@ import { ManageScreen } from './pages/ManageScreen';
 import { PrivacyScreen } from './pages/PrivacyScreen';
 import { NotFoundScreen } from './pages/NotFoundScreen';
 import { BottomNav } from './components/BottomNav';
+import { DesktopSidebar } from './components/DesktopSidebar';
 import { OfflineNotificationBar } from './components/OfflineNotificationBar';
 import { ToastProvider } from './context/ToastContext';
 import { getAuthToken } from './api/client';
@@ -50,8 +51,9 @@ const AppLayout: React.FC = () => {
   const hideNav = isLoginPage || isPrivacyPage;
 
   return (
-    <div className="min-h-screen flex flex-col w-full">
-      <main className="flex-1 flex flex-col w-full">
+    <div className="min-h-screen flex flex-col md:flex-row w-full bg-[var(--surface-base)]">
+      {!hideNav && <DesktopSidebar />}
+      <main className="flex-1 flex flex-col w-full min-w-0">
         <Routes>
           <Route path="/login" element={<LoginScreen />} />
           <Route path="/privacy" element={<PrivacyScreen />} />

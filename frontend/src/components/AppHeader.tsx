@@ -27,14 +27,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
   return (
     <>
-      <header className="w-full flex items-center justify-between pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 select-none">
+      <header className="w-full flex items-center justify-between pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 select-none md:pt-4 md:pb-4">
         {/* Left: Brand Logo + Page Title */}
         <div className="flex items-center gap-2.5 min-w-0 pr-2">
           {showBrandLogo && (
             <NeuSurface
               variant="raised"
               radius="full"
-              className="w-9 h-9 flex items-center justify-center p-1.5 shrink-0 transition-transform duration-200 hover:scale-105"
+              className="w-9 h-9 flex md:hidden items-center justify-center p-1.5 shrink-0 transition-transform duration-200 hover:scale-105"
             >
               {!imageError ? (
                 <img
@@ -51,19 +51,19 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           )}
 
           <div className="min-w-0">
-            <h1 className="text-base font-extrabold text-[var(--text-hero)] tracking-tight leading-none truncate">
+            <h1 className="text-base md:text-xl font-extrabold text-[var(--text-hero)] tracking-tight leading-none truncate">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-[10px] text-[var(--text-secondary)] font-medium mt-0.5 truncate">
+              <p className="text-[10px] md:text-xs text-[var(--text-secondary)] font-medium mt-0.5 truncate">
                 {subtitle}
               </p>
             )}
           </div>
         </div>
 
-        {/* Right Controls: Theme Toggle + User Profile */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right Controls: Theme Toggle + User Profile (mobile only since desktop has it in sidebar) */}
+        <div className="flex md:hidden items-center gap-2 shrink-0">
           <NeuButton
             variant="subtle"
             radius="full"

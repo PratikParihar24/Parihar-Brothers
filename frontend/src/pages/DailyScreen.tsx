@@ -162,8 +162,8 @@ export const DailyScreen: React.FC = () => {
   const currentSummary = summary || defaultSummary;
 
   return (
-    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] max-w-lg mx-auto w-full px-4 animate-fade-in">
-      <AppHeader title="Daily Business" />
+    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] md:pb-8 max-w-lg md:max-w-6xl mx-auto w-full px-4 md:px-8 animate-fade-in">
+      <AppHeader title="Daily Business" subtitle="Track daily sales revenue, operating expenses, and balances" />
 
       {/* 7-Day Centered Date Navigator */}
       <DateNavigator
@@ -172,11 +172,11 @@ export const DailyScreen: React.FC = () => {
       />
 
       {/* Add Action Buttons */}
-      <div className="grid grid-cols-2 gap-3 mt-2 mb-3">
+      <div className="grid grid-cols-2 gap-3 mt-2 mb-3 md:mt-4 md:mb-5">
         <NeuButton
           variant="neutral"
           radius="md"
-          className="py-3 px-3 text-xs font-bold flex items-center justify-center gap-2"
+          className="py-3 px-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2"
           onClick={() => handleOpenAdd('sale')}
         >
           <TrendingUp size={16} className="text-[var(--accent-success)]" />
@@ -186,7 +186,7 @@ export const DailyScreen: React.FC = () => {
         <NeuButton
           variant="neutral"
           radius="md"
-          className="py-3 px-3 text-xs font-bold flex items-center justify-center gap-2"
+          className="py-3 px-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2"
           onClick={() => handleOpenAdd('expense')}
         >
           <TrendingDown size={16} className="text-[var(--accent-danger)]" />
@@ -194,183 +194,187 @@ export const DailyScreen: React.FC = () => {
         </NeuButton>
       </div>
 
-      {/* Section 1: Sales Entries */}
-      <div className="mt-1">
-        {/* Header with Zoom & Scroll Controls */}
-        <div className="w-full flex items-center justify-between px-1 mb-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setSalesCollapsed((v) => !v)}
-              className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            >
-              <Receipt size={13} className="text-[var(--accent-success)]" />
-              <span>Today's Sales ({salesList.length})</span>
-              {salesCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-            </button>
-
-            {/* Zoom / Fullscreen Button */}
-            {salesList.length > 0 && (
+      {/* Two-Column Split on Desktop: Sales on Left, Expenses on Right */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-1">
+        {/* Section 1: Sales Entries */}
+        <div className="flex flex-col">
+          {/* Header with Zoom & Scroll Controls */}
+          <div className="w-full flex items-center justify-between px-1 mb-2">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setZoomView('sale')}
-                className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
-                title="View all sales in full grid"
+                onClick={() => setSalesCollapsed((v) => !v)}
+                className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
-                <Maximize2 size={12} />
+                <Receipt size={13} className="text-[var(--accent-success)]" />
+                <span>Today's Sales ({salesList.length})</span>
+                {salesCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
               </button>
-            )}
 
-            {/* Subtle < > Navigation Arrows in Header to avoid card clipping */}
-            {salesList.length > 3 && !salesCollapsed && (
-              <div className="flex items-center gap-1 ml-1">
+              {/* Zoom / Fullscreen Button */}
+              {salesList.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => scrollContainer(salesScrollRef, 'left')}
-                  className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
-                  title="Scroll Left"
+                  onClick={() => setZoomView('sale')}
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors"
+                  title="View all sales in full grid"
                 >
-                  <ChevronLeft size={12} />
+                  <Maximize2 size={12} />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => scrollContainer(salesScrollRef, 'right')}
-                  className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
-                  title="Scroll Right"
-                >
-                  <ChevronRight size={12} />
-                </button>
-              </div>
-            )}
+              )}
+
+              {/* Subtle < > Navigation Arrows in Header to avoid card clipping */}
+              {salesList.length > 3 && !salesCollapsed && (
+                <div className="flex items-center gap-1 ml-1 md:hidden">
+                  <button
+                    type="button"
+                    onClick={() => scrollContainer(salesScrollRef, 'left')}
+                    className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
+                    title="Scroll Left"
+                  >
+                    <ChevronLeft size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollContainer(salesScrollRef, 'right')}
+                    className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
+                    title="Scroll Right"
+                  >
+                    <ChevronRight size={12} />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <span className="text-xs font-bold text-[var(--accent-success)]">
+              +₹{formatNumberClean(currentSummary.totalSales)}
+            </span>
           </div>
 
-          <span className="text-xs font-bold text-[var(--accent-success)]">
-            +₹{formatNumberClean(currentSummary.totalSales)}
-          </span>
+          {!salesCollapsed && (
+            salesList.length === 0 ? (
+              <NeuSurface
+                variant="subtle"
+                radius="md"
+                className="py-4 px-3 text-center my-1 text-[var(--text-secondary)]"
+              >
+                <p className="text-xs font-medium">No sales recorded for this date.</p>
+              </NeuSurface>
+            ) : (
+              /* Horizontally scrollable tiles container on mobile, wrapped flex grid on desktop */
+              <div
+                ref={salesScrollRef}
+                className="flex gap-2 overflow-x-auto pb-1 px-0.5 no-scrollbar md:flex-wrap md:overflow-visible"
+                style={{ scrollSnapType: 'x mandatory' }}
+              >
+                {salesList.map((sale) => (
+                  <div
+                    key={sale.id}
+                    className="flex-shrink-0 w-[110px] sm:w-[120px] md:w-[130px]"
+                    style={{ scrollSnapAlign: 'start' }}
+                  >
+                    <EntryRow
+                      type="sale"
+                      entry={sale}
+                      variant="tile"
+                      onEdit={(entry) => handleOpenEdit('sale', entry)}
+                    />
+                  </div>
+                ))}
+              </div>
+            )
+          )}
         </div>
 
-        {!salesCollapsed && (
-          salesList.length === 0 ? (
-            <NeuSurface
-              variant="subtle"
-              radius="md"
-              className="py-4 px-3 text-center my-1 text-[var(--text-secondary)]"
-            >
-              <p className="text-xs font-medium">No sales recorded for this date.</p>
-            </NeuSurface>
-          ) : (
-            /* Horizontally scrollable tiles container with uniform card widths */
-            <div
-              ref={salesScrollRef}
-              className="flex gap-2 overflow-x-auto pb-1 px-0.5 no-scrollbar"
-              style={{ scrollSnapType: 'x mandatory' }}
-            >
-              {salesList.map((sale) => (
-                <div
-                  key={sale.id}
-                  className="flex-shrink-0 w-[110px] sm:w-[120px]"
-                  style={{ scrollSnapAlign: 'start' }}
-                >
-                  <EntryRow
-                    type="sale"
-                    entry={sale}
-                    variant="tile"
-                    onEdit={(entry) => handleOpenEdit('sale', entry)}
-                  />
-                </div>
-              ))}
-            </div>
-          )
-        )}
-      </div>
-
-      {/* Section 2: Expense Entries */}
-      <div className="mt-4">
-        {/* Header with Zoom & Scroll Controls */}
-        <div className="w-full flex items-center justify-between px-1 mb-2">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setExpensesCollapsed((v) => !v)}
-              className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            >
-              <ShoppingBag size={13} className="text-[var(--accent-danger)]" />
-              <span>Today's Expenses ({expensesList.length})</span>
-              {expensesCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-            </button>
-
-            {/* Zoom / Fullscreen Button */}
-            {expensesList.length > 0 && (
+        {/* Section 2: Expense Entries */}
+        <div className="flex flex-col mt-4 md:mt-0">
+          {/* Header with Zoom & Scroll Controls */}
+          <div className="w-full flex items-center justify-between px-1 mb-2">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setZoomView('expense')}
-                className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent-danger)] transition-colors"
-                title="View all expenses in full grid"
+                onClick={() => setExpensesCollapsed((v) => !v)}
+                className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
-                <Maximize2 size={12} />
+                <ShoppingBag size={13} className="text-[var(--accent-danger)]" />
+                <span>Today's Expenses ({expensesList.length})</span>
+                {expensesCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
               </button>
-            )}
 
-            {/* Subtle < > Navigation Arrows in Header */}
-            {expensesList.length > 3 && !expensesCollapsed && (
-              <div className="flex items-center gap-1 ml-1">
+              {/* Zoom / Fullscreen Button */}
+              {expensesList.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => scrollContainer(expensesScrollRef, 'left')}
-                  className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
-                  title="Scroll Left"
+                  onClick={() => setZoomView('expense')}
+                  className="w-6 h-6 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent-danger)] transition-colors"
+                  title="View all expenses in full grid"
                 >
-                  <ChevronLeft size={12} />
+                  <Maximize2 size={12} />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => scrollContainer(expensesScrollRef, 'right')}
-                  className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
-                  title="Scroll Right"
-                >
-                  <ChevronRight size={12} />
-                </button>
-              </div>
-            )}
+              )}
+
+              {/* Subtle < > Navigation Arrows in Header */}
+              {expensesList.length > 3 && !expensesCollapsed && (
+                <div className="flex items-center gap-1 ml-1 md:hidden">
+                  <button
+                    type="button"
+                    onClick={() => scrollContainer(expensesScrollRef, 'left')}
+                    className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
+                    title="Scroll Left"
+                  >
+                    <ChevronLeft size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollContainer(expensesScrollRef, 'right')}
+                    className="w-5 h-5 rounded-full flex items-center justify-center bg-[var(--surface-base)] shadow-[var(--shadow-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] active:scale-95"
+                    title="Scroll Right"
+                  >
+                    <ChevronRight size={12} />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <span className="text-xs font-bold text-[var(--accent-danger)]">
+              -₹{formatNumberClean(currentSummary.totalExpenses)}
+            </span>
           </div>
 
-          <span className="text-xs font-bold text-[var(--accent-danger)]">
-            -₹{formatNumberClean(currentSummary.totalExpenses)}
-          </span>
+          {!expensesCollapsed && (
+            expensesList.length === 0 ? (
+              <NeuSurface
+                variant="subtle"
+                radius="md"
+                className="py-4 px-3 text-center my-1 text-[var(--text-secondary)]"
+              >
+                <p className="text-xs font-medium">No expenses recorded for this date.</p>
+              </NeuSurface>
+            ) : (
+              /* Horizontally scrollable tiles container on mobile, wrapped flex grid on desktop */
+              <div
+                ref={expensesScrollRef}
+                className="flex gap-2 overflow-x-auto pb-1 px-0.5 no-scrollbar md:flex-wrap md:overflow-visible"
+                style={{ scrollSnapType: 'x mandatory' }}
+              >
+                {expensesList.map((expense) => (
+                  <div
+                    key={expense.id}
+                    className="flex-shrink-0 w-[110px] sm:w-[120px] md:w-[130px]"
+                    style={{ scrollSnapAlign: 'start' }}
+                  >
+                    <EntryRow
+                      type="expense"
+                      entry={expense}
+                      variant="tile"
+                      onEdit={(entry) => handleOpenEdit('expense', entry)}
+                    />
+                  </div>
+                ))}
+              </div>
+            )
+          )}
         </div>
-
-        {!expensesCollapsed && (
-          expensesList.length === 0 ? (
-            <NeuSurface
-              variant="subtle"
-              radius="md"
-              className="py-4 px-3 text-center my-1 text-[var(--text-secondary)]"
-            >
-              <p className="text-xs font-medium">No expenses recorded for this date.</p>
-            </NeuSurface>
-          ) : (
-            <div
-              ref={expensesScrollRef}
-              className="flex gap-2 overflow-x-auto pb-1 px-0.5 no-scrollbar"
-              style={{ scrollSnapType: 'x mandatory' }}
-            >
-              {expensesList.map((expense) => (
-                <div
-                  key={expense.id}
-                  className="flex-shrink-0 w-[110px] sm:w-[120px]"
-                  style={{ scrollSnapAlign: 'start' }}
-                >
-                  <EntryRow
-                    type="expense"
-                    entry={expense}
-                    variant="tile"
-                    onEdit={(entry) => handleOpenEdit('expense', entry)}
-                  />
-                </div>
-              ))}
-            </div>
-          )
-        )}
       </div>
 
       {/* ── Balance Summary Card ── */}

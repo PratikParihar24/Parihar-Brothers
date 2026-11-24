@@ -156,12 +156,12 @@ export const ProductsScreen: React.FC = () => {
   const isInitialLoading = isNetworkLoading && (!allDexieProducts || allDexieProducts.length === 0);
 
   return (
-    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] max-w-lg mx-auto w-full px-4 animate-fade-in">
+    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] md:pb-8 max-w-lg md:max-w-7xl mx-auto w-full px-4 md:px-8 animate-fade-in">
       {/* Top Header */}
-      <AppHeader title="Parihar Brothers" />
+      <AppHeader title="Products Catalogue" subtitle="Instant lookup, wholesale pricing & quick billing" />
 
       {/* Search Input Bar (Molded Inset Pill) */}
-      <div className="mt-2 mb-3">
+      <div className="mt-2 mb-3 md:mt-4 md:mb-4">
         <NeuInput
           radius="full"
           icon={<Search size={16} />}
@@ -172,7 +172,7 @@ export const ProductsScreen: React.FC = () => {
       </div>
 
       {/* Category Chips Row (Horizontal Scroll with Clean Spacing) */}
-      <div className="flex items-center gap-2.5 overflow-x-auto py-2.5 mb-3 px-1 no-scrollbar">
+      <div className="flex items-center gap-2.5 overflow-x-auto py-2.5 mb-3 md:mb-5 px-1 no-scrollbar md:flex-wrap">
         {dynamicCategories.map((cat) => (
           <NeuChip
             key={cat}
@@ -184,7 +184,7 @@ export const ProductsScreen: React.FC = () => {
         ))}
       </div>
 
-      {/* 2-Column Product Grid */}
+      {/* Product Grid: 2 columns on mobile, 3-4 columns on tablet/desktop, 5 on wide monitors */}
       <div className="flex-1 flex flex-col">
         {isInitialLoading ? (
           <ProductSkeleton />
@@ -215,7 +215,7 @@ export const ProductsScreen: React.FC = () => {
             </NeuSurface>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-3.5 pb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 md:gap-5 pb-4">
             {filteredProducts.map((product) => (
               <ProductCard
                 key={product.id}

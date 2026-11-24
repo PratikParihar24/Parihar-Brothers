@@ -18,7 +18,7 @@ const navTabs: NavTabItem[] = [
 
 export const BottomNav: React.FC = () => {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))] px-4 pointer-events-none">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))] px-4 pointer-events-none">
       <NeuSurface
         radius="lg"
         variant="raised-lg"

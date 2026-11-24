@@ -311,11 +311,11 @@ export const ManageScreen: React.FC = () => {
   const totalInactiveCount = (allDexieProducts || []).filter((p) => !p.is_active).length;
 
   return (
-    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] max-w-lg mx-auto w-full px-4 animate-fade-in">
+    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] md:pb-8 max-w-lg md:max-w-6xl mx-auto w-full px-4 md:px-8 animate-fade-in">
       <AppHeader title="Shop Management" subtitle="Product Catalogue & Administration" />
 
       {/* Header Actions: Search Input + Prominent + Add Product Button */}
-      <div className="flex items-center gap-2 mt-2 mb-3">
+      <div className="flex items-center gap-2 mt-2 mb-3 md:mt-4 md:mb-4">
         <div className="flex-1">
           <NeuInput
             radius="full"
@@ -329,16 +329,17 @@ export const ManageScreen: React.FC = () => {
         <NeuButton
           variant="primary"
           radius="full"
-          className="px-3.5 py-2.5 text-xs font-black shrink-0 flex items-center gap-1.5 shadow-md"
+          className="px-3.5 py-2.5 text-xs md:text-sm font-black shrink-0 flex items-center gap-1.5 shadow-md"
           onClick={handleOpenCreate}
         >
           <Plus size={15} />
-          <span>Add</span>
+          <span className="hidden sm:inline">Add Product</span>
+          <span className="sm:hidden">Add</span>
         </NeuButton>
       </div>
 
-      {/* Single Unified Filter Row: Active/Inactive status toggle + Category chips (Horizontal Scroll) */}
-      <div className="flex items-center gap-2 overflow-x-auto py-1 mb-3 px-0.5 no-scrollbar">
+      {/* Single Unified Filter Row: Active/Inactive status toggle + Category chips (Horizontal Scroll on mobile, wrap on desktop) */}
+      <div className="flex items-center gap-2 overflow-x-auto py-1 mb-3 md:mb-5 px-0.5 no-scrollbar md:flex-wrap">
         {/* Status Toggle Chips */}
         <NeuChip
           selected={statusFilter === 'active'}
@@ -370,13 +371,13 @@ export const ManageScreen: React.FC = () => {
       </div>
 
       {/* Category-Grouped Product List */}
-      <div className="flex-1 flex flex-col space-y-4">
+      <div className="flex-1 flex flex-col space-y-4 md:space-y-6">
         {groupedProducts.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center py-12 text-center my-4">
             <NeuSurface
               variant="raised"
               radius="lg"
-              className="p-8 max-w-xs flex flex-col items-center gap-3 w-full"
+              className="p-8 max-w-sm flex flex-col items-center gap-3 w-full"
             >
               <div
                 className="w-12 h-12 rounded-full flex items-center justify-center text-[var(--text-secondary)]"
@@ -413,20 +414,20 @@ export const ManageScreen: React.FC = () => {
           </div>
         ) : (
           groupedProducts.map(({ category, products }) => (
-            <div key={category} className="space-y-2">
+            <div key={category} className="space-y-2.5">
               {/* Category Group Header */}
               <div className="flex items-center justify-between px-1 border-b border-black/5 dark:border-white/5 pb-1">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
-                  <Layers size={13} className="text-[var(--accent-primary)]" />
+                <span className="text-xs md:text-sm font-extrabold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
+                  <Layers size={14} className="text-[var(--accent-primary)]" />
                   <span>{category}</span>
                 </span>
-                <span className="text-[10px] font-bold text-[var(--text-secondary)] bg-[var(--surface-base)] px-2 py-0.5 rounded shadow-[var(--shadow-subtle)]">
+                <span className="text-[10px] md:text-xs font-bold text-[var(--text-secondary)] bg-[var(--surface-base)] px-2 py-0.5 rounded shadow-[var(--shadow-subtle)]">
                   {products.length} {products.length === 1 ? 'item' : 'items'}
                 </span>
               </div>
 
-              {/* Product Cards Stack */}
-              <div className="space-y-2">
+              {/* Product Cards Grid: 1 column on mobile, 2 columns on tablet/desktop */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {products.map((product) => (
                   <ManageProductCard
                     key={product.id}
