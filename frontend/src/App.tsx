@@ -5,12 +5,14 @@ import { LoginScreen } from './pages/LoginScreen';
 import { ProductsScreen } from './pages/ProductsScreen';
 import { CartScreen } from './pages/CartScreen';
 import { DailyScreen } from './pages/DailyScreen';
+import { KhataScreen } from './pages/KhataScreen';
 import { ManageScreen } from './pages/ManageScreen';
 import { PrivacyScreen } from './pages/PrivacyScreen';
 import { NotFoundScreen } from './pages/NotFoundScreen';
 import { BottomNav } from './components/BottomNav';
 import { DesktopSidebar } from './components/DesktopSidebar';
 import { OfflineNotificationBar } from './components/OfflineNotificationBar';
+import { AppUpdateBanner } from './components/AppUpdateBanner';
 import { ToastProvider } from './context/ToastContext';
 import { getAuthToken } from './api/client';
 import { syncEngine } from './services/sync';
@@ -82,6 +84,14 @@ const AppLayout: React.FC = () => {
             }
           />
           <Route
+            path="/khata"
+            element={
+              <ProtectedRoute>
+                <KhataScreen />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/manage"
             element={
               <ProtectedRoute>
@@ -95,6 +105,7 @@ const AppLayout: React.FC = () => {
       </main>
       {!hideNav && (
         <>
+          <AppUpdateBanner />
           <OfflineNotificationBar />
           <BottomNav />
         </>

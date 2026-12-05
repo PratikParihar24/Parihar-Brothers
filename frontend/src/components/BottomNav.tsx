@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Package, ShoppingCart, Calendar, Settings } from 'lucide-react';
+import { Package, ShoppingCart, Calendar, BookOpen } from 'lucide-react';
 import { NeuSurface } from './neu';
 
 interface NavTabItem {
@@ -13,7 +13,7 @@ const navTabs: NavTabItem[] = [
   { name: 'Products', path: '/products', icon: Package },
   { name: 'Cart', path: '/cart', icon: ShoppingCart },
   { name: 'Daily', path: '/daily', icon: Calendar },
-  { name: 'Manage', path: '/manage', icon: Settings },
+  { name: 'Khata', path: '/khata', icon: BookOpen },
 ];
 
 export const BottomNav: React.FC = () => {

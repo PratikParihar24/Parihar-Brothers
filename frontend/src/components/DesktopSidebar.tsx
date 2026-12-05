@@ -4,6 +4,7 @@ import {
   Package,
   ShoppingCart,
   Calendar,
+  BookOpen,
   Settings,
   Store,
   Sun,
@@ -27,6 +28,7 @@ const navTabs: NavTabItem[] = [
   { name: 'Products', path: '/products', icon: Package, description: 'Catalog & Lookup' },
   { name: 'Cart & Billing', path: '/cart', icon: ShoppingCart, description: 'Active Order & Bill' },
   { name: 'Daily Business', path: '/daily', icon: Calendar, description: 'Sales & Ledger' },
+  { name: 'Customer Khata', path: '/khata', icon: BookOpen, description: 'Due & Bill Photos' },
   { name: 'Manage Items', path: '/manage', icon: Settings, description: 'Stock & Pricing' },
 ];
 

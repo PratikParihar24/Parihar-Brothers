@@ -174,6 +174,8 @@ export class PariharDatabase extends Dexie {
   dailyBalances!: Table<DbDailyBalance, string>;
   syncMeta!: Table<DbSyncMeta, string>;
   syncOutbox!: Table<DbSyncMutation, string>;
+  khataCustomers!: Table<DbKhataCustomer, string>;
+  khataEntries!: Table<DbKhataEntry, string>;
 
   constructor() {
     super('PariharBrothersDB');
@@ -222,7 +224,48 @@ export class PariharDatabase extends Dexie {
       syncMeta: 'key',
       syncOutbox: 'id, model_name, record_id, status, created_at, retry_count',
     });
+
+    // Version 5: Added khataCustomers and khataEntries for Customer Khata / Due Ledger
+    this.version(5).stores({
+      products: 'id, name, category, is_active, updated_at',
+      categories: 'id, name, slug, is_active, updated_at',
+      units: 'id, name',
+      priceHistories: 'id, product_id, changed_at',
+      carts: 'id, status, customer_name, updated_at',
+      cartItems: 'id, cart, product, updated_at',
+      bills: 'id, cart, customer_name, status, generated_at, updated_at',
+      billItems: 'id, bill, updated_at',
+      dailySales: 'id, date, customer_name, updated_at',
+      dailyExpenses: 'id, date, updated_at',
+      dailyBalances: 'date, id, updated_at',
+      syncMeta: 'key',
+      syncOutbox: 'id, model_name, record_id, status, created_at, retry_count',
+      khataCustomers: 'id, name, is_active, updated_at',
+      khataEntries: 'id, customer, date, updated_at',
+    });
   }
+}
+
+export interface DbKhataCustomer {
+  id: string;
+  name: string;
+  phone?: string;
+  notes?: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DbKhataEntry {
+  id: string;
+  customer: string;
+  date: string; // YYYY-MM-DD
+  bill_amount: string;
+  paid_amount: string;
+  notes?: string;
+  photo_urls: string[];
+  created_at: string;
+  updated_at: string;
 }
 
 export const db = new PariharDatabase();

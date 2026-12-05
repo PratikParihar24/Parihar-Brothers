@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import Fuse from 'fuse.js';
-import { Search, PackageOpen } from 'lucide-react';
+import { Search, PackageOpen, Settings } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import { apiClient } from '../api/client';
 import { db } from '../db/schema';
@@ -232,6 +232,18 @@ export const ProductsScreen: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Tiny floating Manage button on bottom-right (mobile & quick access) */}
+      <button
+        type="button"
+        onClick={() => navigate('/manage')}
+        title="Manage Products"
+        aria-label="Manage Products"
+        className="md:hidden fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+7.25rem)] z-40 w-10 h-10 rounded-full flex items-center justify-center bg-[var(--surface-base)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)] active:scale-95 transition-all border border-white/30 dark:border-black/30"
+        style={{ boxShadow: 'var(--shadow-raised-lg)' }}
+      >
+        <Settings size={18} />
+      </button>
     </div>
   );
 };

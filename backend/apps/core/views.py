@@ -34,3 +34,25 @@ class HealthCheckView(APIView):
         }
         http_status = status.HTTP_200_OK if db_status == "ok" else status.HTTP_503_SERVICE_UNAVAILABLE
         return Response(payload, status=http_status)
+
+
+class AppVersionView(APIView):
+    """
+    GET /api/v1/app-version/
+
+    Returns the latest Android APK version info for in-app update checks.
+    """
+
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request, *args, **kwargs):
+        return Response(
+            {
+                "latest_version": "1.1.0",
+                "version_code": 2,
+                "apk_url": "https://github.com/PratikParihar24/Parihar-Brothers/releases/latest/download/parihar-brothers.apk",
+                "release_notes": "Added Customer Khata, Desktop Responsive UI, and 165 products.",
+            },
+            status=status.HTTP_200_OK,
+        )

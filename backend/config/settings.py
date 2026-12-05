@@ -43,6 +43,7 @@ LOCAL_APPS = [
     "apps.cart",
     "apps.billing",
     "apps.daily",
+    "apps.khata",
     "apps.sync",
 ]
 

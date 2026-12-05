@@ -10,8 +10,9 @@ from rest_framework.routers import DefaultRouter
 
 from apps.billing.views import BillViewSet
 from apps.cart.views import CartItemViewSet, CartViewSet
-from apps.core.views import HealthCheckView
+from apps.core.views import AppVersionView, HealthCheckView
 from apps.daily.views import DailyExpenseViewSet, DailySaleViewSet
+from apps.khata.views import KhataCustomerViewSet, KhataEntryViewSet
 from apps.products.views import CategoryViewSet, ProductViewSet
 from apps.sync.views import SyncPullView, SyncPushView, SyncStatusView
 from apps.users.views import LogoutView, PINLoginView, MeProfileView
@@ -28,9 +29,14 @@ router.register(r"daily-expenses", DailyExpenseViewSet, basename="daily-expense"
 router.register(r"carts", CartViewSet, basename="cart")
 router.register(r"bills", BillViewSet, basename="bill")
 
+# ── Customer Khata (Due Ledger) endpoints ─────────────────────────────────────
+router.register(r"khata-customers", KhataCustomerViewSet, basename="khata-customer")
+router.register(r"khata-entries", KhataEntryViewSet, basename="khata-entry")
+
 urlpatterns = [
-    # Lightweight Health Check
+    # Lightweight Health Check & App Version
     path("health/", HealthCheckView.as_view(), name="health-check"),
+    path("app-version/", AppVersionView.as_view(), name="app-version"),
     # Custom PIN authentication & Profile
     path("auth/login/", PINLoginView.as_view(), name="pin-login"),
     path("auth/logout/", LogoutView.as_view(), name="logout"),
