@@ -14,6 +14,7 @@ import {
   Wallet,
   ArrowUpRight,
   ArrowDownRight,
+  Printer,
 } from 'lucide-react';
 import { db } from '../db/schema';
 import { AppHeader } from '../components/AppHeader';
@@ -21,6 +22,7 @@ import { NeuButton, NeuSurface } from '../components/neu';
 import { DateNavigator } from '../components/DateNavigator';
 import { EntryRow } from '../components/EntryRow';
 import { EntryModal } from '../components/EntryModal';
+import { DailySummaryModal } from '../components/DailySummaryModal';
 import { formatCurrency, formatNumberClean } from '../services/billingService';
 import { useToast } from '../context/ToastContext';
 import {
@@ -50,6 +52,7 @@ export const DailyScreen: React.FC = () => {
 
   // Full-screen modal / Zoom state
   const [zoomView, setZoomView] = useState<'sale' | 'expense' | null>(null);
+  const [isPrintOpen, setIsPrintOpen] = useState(false);
 
   // Modal State for Add / Edit
   const [modalState, setModalState] = useState<{
@@ -395,18 +398,33 @@ export const DailyScreen: React.FC = () => {
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={handleFinalizeDay}
-              className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--accent-primary)] hover:scale-105 active:scale-95 transition-transform"
-              style={{
-                backgroundColor: 'var(--surface-base)',
-                boxShadow: 'var(--shadow-pressed)',
-              }}
-              title="Sync & Finalize Balance"
-            >
-              <Wallet size={20} />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsPrintOpen(true)}
+                className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:scale-105 active:scale-95 transition-transform"
+                style={{
+                  backgroundColor: 'var(--surface-base)',
+                  boxShadow: 'var(--shadow-pressed)',
+                }}
+                title="Print / Save Daily Summary Slip"
+              >
+                <Printer size={18} />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleFinalizeDay}
+                className="w-10 h-10 rounded-full flex items-center justify-center text-[var(--accent-primary)] hover:scale-105 active:scale-95 transition-transform"
+                style={{
+                  backgroundColor: 'var(--surface-base)',
+                  boxShadow: 'var(--shadow-pressed)',
+                }}
+                title="Sync & Finalize Balance"
+              >
+                <Wallet size={20} />
+              </button>
+            </div>
           </div>
 
           {/* Bottom Breakdown Row */}
@@ -527,6 +545,16 @@ export const DailyScreen: React.FC = () => {
         onClose={() => setModalState({ isOpen: false, type: 'sale', data: null })}
         onSave={handleSaveEntry}
         onDelete={handleDeleteEntry}
+      />
+
+      {/* Daily Summary Slip / Print Modal */}
+      <DailySummaryModal
+        isOpen={isPrintOpen}
+        onClose={() => setIsPrintOpen(false)}
+        date={selectedDate}
+        sales={salesList}
+        expenses={expensesList}
+        summary={currentSummary}
       />
     </div>
   );
