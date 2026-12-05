@@ -1,5 +1,8 @@
 import React, { useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { X, Download, Share2, Printer } from 'lucide-react';
 import { NeuButton, NeuSurface } from './neu';
 import { type DbDailySale, type DbDailyExpense } from '../db/schema';
@@ -39,13 +42,25 @@ export const DailySummaryModal: React.FC<DailySummaryModalProps> = ({
         backgroundColor: '#ffffff',
       });
       const dataUrl = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.download = `Parihar-Daily-${date}.png`;
-      link.href = dataUrl;
-      link.click();
-      showToast('Daily summary image downloaded!');
-    } catch {
-      showToast('Failed to export image');
+      const fileName = `Parihar-Daily-${date}.png`;
+
+      if (Capacitor.isNativePlatform()) {
+        const base64Data = dataUrl.split(',')[1];
+        await Filesystem.writeFile({
+          path: fileName,
+          data: base64Data,
+          directory: Directory.Documents,
+        });
+        showToast(`Saved to Documents/${fileName}`);
+      } else {
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = dataUrl;
+        link.click();
+        showToast('Daily summary image downloaded!');
+      }
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to save image');
     } finally {
       setIsExporting(false);
     }
@@ -59,20 +74,36 @@ export const DailySummaryModal: React.FC<DailySummaryModalProps> = ({
         scale: 3,
         backgroundColor: '#ffffff',
       });
-      canvas.toBlob(async (blob) => {
-        if (!blob) return;
-        const file = new File([blob], `Parihar-Daily-${date}.png`, {
-          type: 'image/png',
+      const dataUrl = canvas.toDataURL('image/png');
+      const fileName = `Parihar-Daily-${date}.png`;
+
+      if (Capacitor.isNativePlatform()) {
+        const base64Data = dataUrl.split(',')[1];
+        const saved = await Filesystem.writeFile({
+          path: fileName,
+          data: base64Data,
+          directory: Directory.Cache,
         });
-        if (navigator.share && navigator.canShare?.({ files: [file] })) {
-          await navigator.share({
-            title: `Parihar Brothers - ${date}`,
-            files: [file],
-          });
-        } else {
-          handleDownloadImage();
-        }
-      }, 'image/png');
+        await Share.share({
+          title: `Parihar Brothers - ${date}`,
+          text: `Daily Sales & Expense Summary (${date})`,
+          url: saved.uri,
+          dialogTitle: 'Share Daily Summary',
+        });
+      } else {
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.share && navigator.canShare?.({ files: [file] })) {
+            await navigator.share({
+              title: `Parihar Brothers - ${date}`,
+              files: [file],
+            });
+          } else {
+            handleDownloadImage();
+          }
+        }, 'image/png');
+      }
     } catch {
       showToast('Share cancelled or unavailable');
     } finally {
@@ -109,9 +140,9 @@ export const DailySummaryModal: React.FC<DailySummaryModalProps> = ({
               PARIHAR BROTHERS
             </h3>
             <p className="text-[11px] text-slate-500">Daily Sales & Expense Summary</p>
-            <span className="inline-block mt-1.5 px-3 py-0.5 rounded-full bg-slate-900 text-white text-xs font-black tracking-wide">
-              {date}
-            </span>
+            <p className="mt-1.5 text-xs font-black tracking-wider text-slate-900">
+              Date: {date}
+            </p>
           </div>
 
           {/* Sales Section */}

@@ -200,11 +200,15 @@ export const ProductsScreen: React.FC = () => {
     if (isSyncing) return;
     setIsSyncing(true);
     try {
-      await syncEngine.syncNow();
-      await queryClient.invalidateQueries({ queryKey: ['catalogue-products'] });
-      showToast('Synced!');
-    } catch {
-      showToast('Sync failed');
+      try {
+        await syncEngine.syncNow();
+      } catch (syncErr: any) {
+        console.warn('Background outbox sync warning:', syncErr);
+      }
+      await queryClient.refetchQueries({ queryKey: ['catalogue-products'] });
+      showToast('Catalogue synced!');
+    } catch (err: any) {
+      showToast(err?.message || 'Sync failed');
     } finally {
       setIsSyncing(false);
     }

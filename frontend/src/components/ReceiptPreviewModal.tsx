@@ -1,9 +1,12 @@
 import React, { useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
+import html2canvas from 'html2canvas';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { Download, Share2, ArrowLeft, CheckCircle2, MessageCircle, MoreHorizontal } from 'lucide-react';
 import { type DbBill, type DbBillItem } from '../db/schema';
 import { NeuSurface, NeuButton } from './neu';
-import { downloadReceiptPdf, shareReceipt } from '../services/receiptExportService';
 
 interface ReceiptPreviewModalProps {
   bill: DbBill;
@@ -28,55 +31,92 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
     setTimeout(() => setToastMessage(null), 2500);
   };
 
+  const captureReceiptPng = async (): Promise<{ dataUrl: string; fileName: string }> => {
+    if (!receiptRef.current) throw new Error('Receipt not ready');
+    const canvas = await html2canvas(receiptRef.current, {
+      scale: 3,
+      backgroundColor: '#ffffff',
+    });
+    const safeName = (bill.customer_name || 'Customer').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const fileName = `Parihar_${safeName}_${bill.id.slice(0, 6).toUpperCase()}.png`;
+    return { dataUrl: canvas.toDataURL('image/png'), fileName };
+  };
+
   const handleDownload = async () => {
     if (!receiptRef.current) return;
     setIsExporting(true);
     try {
-      const filename = await downloadReceiptPdf(receiptRef.current, bill);
-      showToast(`Downloaded ${filename}`);
+      const { dataUrl, fileName } = await captureReceiptPng();
+      if (Capacitor.isNativePlatform()) {
+        const base64Data = dataUrl.split(',')[1];
+        await Filesystem.writeFile({
+          path: fileName,
+          data: base64Data,
+          directory: Directory.Documents,
+        });
+        showToast(`Saved to Documents/${fileName}`);
+      } else {
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = dataUrl;
+        link.click();
+        showToast(`Downloaded ${fileName}`);
+      }
     } catch (err) {
-      console.error('PDF download error:', err);
-      showToast('Failed to download PDF');
+      console.error('Image download error:', err);
+      showToast('Failed to download image');
     } finally {
       setIsExporting(false);
     }
   };
 
-  const handleShareWhatsApp = async () => {
+  const handleShareImage = async () => {
+    if (!receiptRef.current) return;
     setIsExporting(true);
     setShowShareMenu(false);
     try {
-      const res = await shareReceipt(receiptRef.current, bill, items);
-      if (res.method === 'whatsapp-link') {
-        showToast('Opening WhatsApp...');
-      } else if (res.success) {
-        showToast('Receipt shared successfully');
-      } else if (res.error && res.error !== 'Share cancelled') {
-        showToast(res.error);
+      const { dataUrl, fileName } = await captureReceiptPng();
+      if (Capacitor.isNativePlatform()) {
+        const base64Data = dataUrl.split(',')[1];
+        const saved = await Filesystem.writeFile({
+          path: fileName,
+          data: base64Data,
+          directory: Directory.Cache,
+        });
+        await Share.share({
+          title: `Parihar Brothers Bill`,
+          text: `Bill for ${bill.customer_name || 'Customer'} - ₹${bill.total_amount}`,
+          url: saved.uri,
+          dialogTitle: 'Share Bill Image',
+        });
+      } else {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.share && navigator.canShare?.({ files: [file] })) {
+          await navigator.share({
+            title: `Parihar Brothers Bill`,
+            files: [file],
+          });
+        } else {
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = dataUrl;
+          link.click();
+          showToast(`Downloaded ${fileName}`);
+        }
       }
     } catch (err: any) {
-      console.error('WhatsApp share error:', err);
+      if (err?.message !== 'Share canceled') {
+        console.error('Share error:', err);
+      }
     } finally {
       setIsExporting(false);
     }
   };
 
-  const handleNativeShare = async () => {
-    setIsExporting(true);
-    setShowShareMenu(false);
-    try {
-      const res = await shareReceipt(receiptRef.current, bill, items);
-      if (res.success) {
-        showToast('Receipt shared successfully');
-      } else if (res.error && res.error !== 'Share cancelled') {
-        showToast(res.error);
-      }
-    } catch (err: any) {
-      console.error('Share error:', err);
-    } finally {
-      setIsExporting(false);
-    }
-  };
+  const handleShareWhatsApp = handleShareImage;
+  const handleNativeShare = handleShareImage;
 
   const formattedDate = bill.generated_at
     ? new Date(bill.generated_at).toLocaleDateString('en-IN', {
@@ -204,9 +244,9 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
               <h2 className="text-base font-black tracking-wider uppercase font-sans text-gray-900">
                 PARIHAR BROTHERS
               </h2>
-              <div className="mt-2 inline-block px-2.5 py-0.5 border border-gray-800 text-[10px] font-bold uppercase">
+              <p className="mt-1.5 text-[11px] font-extrabold tracking-widest uppercase text-gray-800">
                 {isDraftPreview ? 'DRAFT RECEIPT' : 'TAX INVOICE'}
-              </div>
+              </p>
             </div>
 
             {/* Meta Details */}
@@ -237,7 +277,9 @@ export const ReceiptPreviewModal: React.FC<ReceiptPreviewModalProps> = ({
                 {items.map((item, idx) => (
                   <div key={item.id || idx} className="flex justify-between items-start text-[11px]">
                     <div className="pr-2 flex-1">
-                      <div className="font-semibold text-gray-900">{item.product_name}</div>
+                      <div className="font-semibold text-gray-900">
+                        {idx + 1}. {item.product_name}
+                      </div>
                       <div className="text-[10px] text-gray-500">
                         {item.quantity} {item.unit_name} × ₹{item.unit_price}
                       </div>
