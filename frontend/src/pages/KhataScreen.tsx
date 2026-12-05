@@ -22,6 +22,8 @@ import { useToast } from '../context/ToastContext';
 import {
   createKhataCustomer,
   saveKhataEntry,
+  deleteKhataEntry,
+  deleteKhataCustomer,
   calculateCustomerDue,
 } from '../services/khataService';
 import { uploadKhataPhoto } from '../services/cloudinaryService';
@@ -107,7 +109,7 @@ export const KhataScreen: React.FC = () => {
         return false;
       }
     },
-    staleTime: 1000 * 60 * 2,
+    staleTime: 1000 * 60 * 10, // 10 minutes
   });
 
   const customers = useLiveQuery(
@@ -305,19 +307,34 @@ export const KhataScreen: React.FC = () => {
                       </p>
                     )}
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] block">
-                      Total Due
-                    </span>
-                    <span
-                      className={`text-base font-black ${
-                        totalDue > 0
-                          ? 'text-[var(--accent-danger)]'
-                          : 'text-[var(--accent-success)]'
-                      }`}
+                  <div className="flex items-start gap-2 shrink-0">
+                    <div className="text-right">
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] block">
+                        Total Due
+                      </span>
+                      <span
+                        className={`text-base font-black ${
+                          totalDue > 0
+                            ? 'text-[var(--accent-danger)]'
+                            : 'text-[var(--accent-success)]'
+                        }`}
+                      >
+                        ₹{formatNumberClean(totalDue)}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (window.confirm(`Delete ${customer.name} and all their khata records?`)) {
+                          await deleteKhataCustomer(customer.id);
+                          showToast(`Deleted ${customer.name}`);
+                        }
+                      }}
+                      className="p-1.5 rounded-full text-[var(--text-secondary)] hover:text-[var(--accent-danger)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                      title="Delete customer"
                     >
-                      ₹{formatNumberClean(totalDue)}
-                    </span>
+                      <Trash2 size={14} />
+                    </button>
                   </div>
                 </div>
 
@@ -331,12 +348,16 @@ export const KhataScreen: React.FC = () => {
                     <input
                       type="date"
                       value={selectedDate}
-                      onChange={(e) =>
-                        setCardDates((prev) => ({
-                          ...prev,
-                          [customer.id]: e.target.value,
-                        }))
-                      }
+                      max={todayStr}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val && val <= todayStr) {
+                          setCardDates((prev) => ({
+                            ...prev,
+                            [customer.id]: val,
+                          }));
+                        }
+                      }}
                       className="w-full pl-8 pr-2 py-1.5 text-xs font-semibold rounded-[var(--radius-sm)] bg-[var(--surface-base)] text-[var(--text-primary)] border border-black/10 dark:border-white/10 focus:outline-none"
                       style={{ boxShadow: 'var(--shadow-pressed)' }}
                     />
@@ -570,15 +591,35 @@ export const KhataScreen: React.FC = () => {
                 )}
               </div>
 
-              <NeuButton
-                type="submit"
-                variant="primary"
-                radius="md"
-                className="w-full py-2.5 text-xs font-bold mt-2"
-                disabled={isSavingEntry || isUploadingPhoto}
-              >
-                {isSavingEntry ? 'Saving...' : 'Save Record'}
-              </NeuButton>
+              <div className="flex items-center gap-2 mt-2">
+                {activeModal.existingEntry && (
+                  <NeuButton
+                    type="button"
+                    variant="neutral"
+                    radius="md"
+                    className="px-3 py-2.5 text-xs font-bold text-[var(--accent-danger)] flex items-center gap-1"
+                    onClick={async () => {
+                      if (window.confirm('Delete this date record?')) {
+                        await deleteKhataEntry(activeModal.existingEntry!.id);
+                        showToast('Record deleted');
+                        setActiveModal(null);
+                      }
+                    }}
+                  >
+                    <Trash2 size={14} />
+                    <span>Delete</span>
+                  </NeuButton>
+                )}
+                <NeuButton
+                  type="submit"
+                  variant="primary"
+                  radius="md"
+                  className="flex-1 py-2.5 text-xs font-bold"
+                  disabled={isSavingEntry || isUploadingPhoto}
+                >
+                  {isSavingEntry ? 'Saving...' : 'Save Record'}
+                </NeuButton>
+              </div>
             </form>
           </NeuSurface>
         </div>

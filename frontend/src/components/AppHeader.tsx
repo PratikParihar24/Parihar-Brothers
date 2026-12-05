@@ -27,7 +27,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
   return (
     <>
-      <header className="w-full flex items-center justify-between pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 select-none md:pt-4 md:pb-4">
+      <header className="w-full flex items-center justify-between pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.5rem))] pb-2 select-none md:pt-4 md:pb-4">
         {/* Left: Brand Logo + Page Title */}
         <div className="flex items-center gap-2.5 min-w-0 pr-2">
           {showBrandLogo && (

@@ -77,14 +77,23 @@ export const ProductsScreen: React.FC = () => {
         return { success: false };
       }
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 60, // 60 minutes (catalogue rarely changes)
   });
 
-  // 3. Reactively query active products from Dexie
+  // 3. Reactively query active products & purchase frequency from Dexie
   const allDexieProducts = useLiveQuery(
     () => db.products.filter((p) => p.is_active).toArray(),
     []
   );
+
+  const productFrequency = useLiveQuery(async () => {
+    const freq: Record<string, number> = {};
+    const cartItems = await db.cartItems.toArray();
+    for (const item of cartItems) {
+      freq[item.product] = (freq[item.product] || 0) + 1;
+    }
+    return freq;
+  }, []);
 
   // 3.5 Enrich products for smart search (initials, flattened aliases)
   const enrichedProducts = useMemo(() => {
@@ -146,8 +155,18 @@ export const ProductsScreen: React.FC = () => {
       );
     }
 
+    // Sort by most frequently purchased when not searching
+    if (!debouncedQuery && productFrequency) {
+      list = [...list].sort((a, b) => {
+        const freqA = productFrequency[a.id] || 0;
+        const freqB = productFrequency[b.id] || 0;
+        if (freqB !== freqA) return freqB - freqA;
+        return a.name.localeCompare(b.name);
+      });
+    }
+
     return list;
-  }, [enrichedProducts, debouncedQuery, selectedCategory, fuse]);
+  }, [enrichedProducts, debouncedQuery, selectedCategory, fuse, productFrequency]);
 
   const handleAddToCartSuccess = (productName: string) => {
     showCartToast(productName, () => navigate('/cart'));

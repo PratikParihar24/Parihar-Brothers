@@ -13,6 +13,7 @@ html {
   background-color: var(--surface-base);
   color: var(--text-primary);
   min-height: 100%;
+  font-size: 17px;
 }
 
 body {

@@ -61,22 +61,21 @@ export const saveKhataEntry = async (payload: {
 
   await db.khataEntries.put(entry);
 
+  // Sync to backend in background so UI never freezes on slow/sleeping server
   if (navigator.onLine) {
-    try {
-      if (isUpdate) {
-        await apiClient(`/khata-entries/${id}/`, {
+    const req = isUpdate
+      ? apiClient(`/khata-entries/${id}/`, {
           method: 'PATCH',
           body: JSON.stringify(entry),
-        });
-      } else {
-        await apiClient('/khata-entries/', {
+        })
+      : apiClient('/khata-entries/', {
           method: 'POST',
           body: JSON.stringify(entry),
         });
-      }
-    } catch (err) {
+
+    req.catch((err) => {
       console.warn('Khata entry saved locally; backend sync failed:', err);
-    }
+    });
   }
 
   return entry;
@@ -89,6 +88,20 @@ export const deleteKhataEntry = async (id: string): Promise<void> => {
       await apiClient(`/khata-entries/${id}/`, { method: 'DELETE' });
     } catch (err) {
       console.warn('Failed to delete khata entry on backend:', err);
+    }
+  }
+};
+
+export const deleteKhataCustomer = async (id: string): Promise<void> => {
+  await db.transaction('rw', db.khataCustomers, db.khataEntries, async () => {
+    await db.khataEntries.where('customer').equals(id).delete();
+    await db.khataCustomers.delete(id);
+  });
+  if (navigator.onLine) {
+    try {
+      await apiClient(`/khata-customers/${id}/`, { method: 'DELETE' });
+    } catch (err) {
+      console.warn('Failed to delete khata customer on backend:', err);
     }
   }
 };
