@@ -124,7 +124,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
       : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
 
   return ReactDOM.createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
       <div className="w-full max-w-sm max-h-[90vh] flex flex-col">
         <NeuSurface
           variant="raised-lg"
@@ -175,6 +175,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
               {currentUser?.role || 'staff'}
             </span>
           </div>
+
+          {/* Quick Shortcut: Manage Products */}
+          <NeuButton
+            variant="neutral"
+            radius="md"
+            className="w-full py-2.5 text-xs font-extrabold flex items-center justify-center gap-2 text-[var(--accent-primary)]"
+            onClick={() => {
+              onClose();
+              navigate('/manage');
+            }}
+          >
+            <Settings size={15} />
+            <span>Manage Products & Pricing</span>
+          </NeuButton>
 
           {/* Edit Profile Form */}
           <form onSubmit={handleSaveProfile} className="flex flex-col gap-3">
@@ -320,21 +334,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             </div>
           </div>
 
-          {/* Manage Products & Logout Actions */}
-          <div className="pt-2 border-t border-black/5 dark:border-white/5 flex flex-col gap-2">
-            <NeuButton
-              variant="neutral"
-              radius="md"
-              className="w-full py-2.5 text-xs font-black flex items-center justify-center gap-2 shadow-sm text-[var(--accent-primary)]"
-              onClick={() => {
-                onClose();
-                navigate('/manage');
-              }}
-            >
-              <Settings size={15} />
-              <span>Manage Products</span>
-            </NeuButton>
-
+          {/* Logout Action */}
+          <div className="pt-2 border-t border-black/5 dark:border-white/5">
             <NeuButton
               variant="subtle"
               radius="md"

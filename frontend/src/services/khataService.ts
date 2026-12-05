@@ -20,14 +20,12 @@ export const createKhataCustomer = async (payload: {
   await db.khataCustomers.put(customer);
 
   if (navigator.onLine) {
-    try {
-      await apiClient('/khata-customers/', {
-        method: 'POST',
-        body: JSON.stringify(customer),
-      });
-    } catch (err) {
+    apiClient('/khata-customers/', {
+      method: 'POST',
+      body: JSON.stringify(customer),
+    }).catch((err) => {
       console.warn('Khata customer saved locally; backend sync failed:', err);
-    }
+    });
   }
 
   return customer;

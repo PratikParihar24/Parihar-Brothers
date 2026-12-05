@@ -45,6 +45,13 @@ export const KhataScreen: React.FC = () => {
   const [cardDates, setCardDates] = useState<Record<string, string>>({});
   const [openMenuCustomerId, setOpenMenuCustomerId] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    if (!openMenuCustomerId) return;
+    const handleOutsideClick = () => setOpenMenuCustomerId(null);
+    document.addEventListener('click', handleOutsideClick);
+    return () => document.removeEventListener('click', handleOutsideClick);
+  }, [openMenuCustomerId]);
+
   // Date-wise Entry Modal
   const [activeModal, setActiveModal] = useState<{
     customer: DbKhataCustomer;
@@ -323,7 +330,7 @@ export const KhataScreen: React.FC = () => {
                         ₹{formatNumberClean(totalDue)}
                       </span>
                     </div>
-                    <div className="relative">
+                    <div className="relative" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={() =>

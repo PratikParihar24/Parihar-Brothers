@@ -31,13 +31,31 @@ export const ProductsScreen: React.FC = () => {
     return () => clearTimeout(handler);
   }, [searchInput]);
 
-  // 2. Fetch catalogue from Backend & Seed to Dexie
+  // Helper to fetch all paginated DRF pages
+  const fetchAllPages = async (initialEndpoint: string): Promise<any[]> => {
+    const allItems: any[] = [];
+    let nextUrl: string | null = initialEndpoint;
+    while (nextUrl) {
+      const res: { results?: any[]; data?: any[]; next?: string | null } | any[] =
+        await apiClient(nextUrl);
+      if (Array.isArray(res)) {
+        allItems.push(...res);
+        nextUrl = null;
+      } else {
+        const items = res.results || res.data || [];
+        allItems.push(...items);
+        nextUrl = res.next || null;
+      }
+    }
+    return allItems;
+  };
+
+  // 2. Fetch catalogue from Backend & Seed to Dexie (only if empty or manually refreshed)
   const { isLoading: isNetworkLoading } = useQuery({
     queryKey: ['catalogue-products'],
     queryFn: async () => {
       try {
-        const catRes = await apiClient<{ results?: any[]; data?: any[] } | any[]>('/categories/?page_size=100');
-        const catItems = Array.isArray(catRes) ? catRes : catRes.results || catRes.data || [];
+        const catItems = await fetchAllPages('/categories/');
         if (catItems.length > 0) {
           await db.transaction('rw', db.categories, async () => {
             await db.categories.clear();
@@ -53,8 +71,7 @@ export const ProductsScreen: React.FC = () => {
           });
         }
 
-        const prodRes = await apiClient<{ results?: any[]; data?: any[] } | any[]>('/products/?page_size=500');
-        const prodItems = Array.isArray(prodRes) ? prodRes : prodRes.results || prodRes.data || [];
+        const prodItems = await fetchAllPages('/products/');
         if (prodItems.length > 0) {
           await db.transaction('rw', db.products, async () => {
             await db.products.clear();
@@ -82,7 +99,7 @@ export const ProductsScreen: React.FC = () => {
         return { success: false };
       }
     },
-    staleTime: 1000 * 60 * 60, // 60 minutes (catalogue rarely changes)
+    staleTime: Infinity, // Stored locally on device; only re-fetches on manual Refresh/Sync
   });
 
   // 3. Reactively query active products & purchase frequency from Dexie
