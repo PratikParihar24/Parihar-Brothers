@@ -8,6 +8,7 @@ import {
   RefreshCw,
   CheckCircle,
   Save,
+  Settings,
 } from 'lucide-react';
 import { NeuButton, NeuInput, NeuSurface } from './neu';
 import { authApi, getStoredUser, type UserProfile } from '../api/client';
@@ -319,8 +320,21 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
             </div>
           </div>
 
-          {/* Logout Action */}
-          <div className="pt-2 border-t border-black/5 dark:border-white/5">
+          {/* Manage Products & Logout Actions */}
+          <div className="pt-2 border-t border-black/5 dark:border-white/5 flex flex-col gap-2">
+            <NeuButton
+              variant="neutral"
+              radius="md"
+              className="w-full py-2.5 text-xs font-black flex items-center justify-center gap-2 shadow-sm text-[var(--accent-primary)]"
+              onClick={() => {
+                onClose();
+                navigate('/manage');
+              }}
+            >
+              <Settings size={15} />
+              <span>Manage Products</span>
+            </NeuButton>
+
             <NeuButton
               variant="subtle"
               radius="md"

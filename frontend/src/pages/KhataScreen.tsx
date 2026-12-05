@@ -13,6 +13,7 @@ import {
   Phone,
   IndianRupee,
   Loader2,
+  MoreVertical,
 } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { db, type DbKhataCustomer, type DbKhataEntry } from '../db/schema';
@@ -22,7 +23,6 @@ import { useToast } from '../context/ToastContext';
 import {
   createKhataCustomer,
   saveKhataEntry,
-  deleteKhataEntry,
   deleteKhataCustomer,
   calculateCustomerDue,
 } from '../services/khataService';
@@ -43,6 +43,7 @@ export const KhataScreen: React.FC = () => {
   // Per-card selected date (defaults to today)
   const todayStr = formatLocalDate(new Date());
   const [cardDates, setCardDates] = useState<Record<string, string>>({});
+  const [openMenuCustomerId, setOpenMenuCustomerId] = useState<string | null>(null);
 
   // Date-wise Entry Modal
   const [activeModal, setActiveModal] = useState<{
@@ -322,19 +323,41 @@ export const KhataScreen: React.FC = () => {
                         ₹{formatNumberClean(totalDue)}
                       </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        if (window.confirm(`Delete ${customer.name} and all their khata records?`)) {
-                          await deleteKhataCustomer(customer.id);
-                          showToast(`Deleted ${customer.name}`);
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenMenuCustomerId(
+                            openMenuCustomerId === customer.id ? null : customer.id
+                          )
                         }
-                      }}
-                      className="p-1.5 rounded-full text-[var(--text-secondary)] hover:text-[var(--accent-danger)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-                      title="Delete customer"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                        className="p-1.5 rounded-full text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                        title="Customer options"
+                      >
+                        <MoreVertical size={16} />
+                      </button>
+                      {openMenuCustomerId === customer.id && (
+                        <div
+                          className="absolute right-0 top-8 z-30 w-36 rounded-xl bg-[var(--surface-base)] border border-black/10 dark:border-white/10 py-1 shadow-lg"
+                          style={{ boxShadow: 'var(--shadow-raised-lg)' }}
+                        >
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              setOpenMenuCustomerId(null);
+                              if (window.confirm(`Delete ${customer.name} and all their khata records?`)) {
+                                await deleteKhataCustomer(customer.id);
+                                showToast(`Deleted ${customer.name}`);
+                              }
+                            }}
+                            className="w-full px-3 py-2 text-left text-xs font-bold text-[var(--accent-danger)] hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
+                          >
+                            <Trash2 size={13} />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -394,7 +417,7 @@ export const KhataScreen: React.FC = () => {
 
       {/* Add Customer Modal */}
       {isAddCustomerOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
           <NeuSurface variant="raised-lg" radius="lg" className="w-full max-w-sm p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-extrabold text-[var(--text-hero)]">
@@ -448,7 +471,7 @@ export const KhataScreen: React.FC = () => {
 
       {/* Date-Wise Entry & Photo Modal */}
       {activeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs overflow-y-auto">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs overflow-y-auto">
           <NeuSurface variant="raised-lg" radius="lg" className="w-full max-w-md p-5 my-auto">
             <div className="flex items-center justify-between mb-3">
               <div>
@@ -591,35 +614,15 @@ export const KhataScreen: React.FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center gap-2 mt-2">
-                {activeModal.existingEntry && (
-                  <NeuButton
-                    type="button"
-                    variant="neutral"
-                    radius="md"
-                    className="px-3 py-2.5 text-xs font-bold text-[var(--accent-danger)] flex items-center gap-1"
-                    onClick={async () => {
-                      if (window.confirm('Delete this date record?')) {
-                        await deleteKhataEntry(activeModal.existingEntry!.id);
-                        showToast('Record deleted');
-                        setActiveModal(null);
-                      }
-                    }}
-                  >
-                    <Trash2 size={14} />
-                    <span>Delete</span>
-                  </NeuButton>
-                )}
-                <NeuButton
-                  type="submit"
-                  variant="primary"
-                  radius="md"
-                  className="flex-1 py-2.5 text-xs font-bold"
-                  disabled={isSavingEntry || isUploadingPhoto}
-                >
-                  {isSavingEntry ? 'Saving...' : 'Save Record'}
-                </NeuButton>
-              </div>
+              <NeuButton
+                type="submit"
+                variant="primary"
+                radius="md"
+                className="w-full py-2.5 text-xs font-bold mt-2"
+                disabled={isSavingEntry || isUploadingPhoto}
+              >
+                {isSavingEntry ? 'Saving...' : 'Save Record'}
+              </NeuButton>
             </form>
           </NeuSurface>
         </div>

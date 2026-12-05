@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate } from 'react-router-dom';
 import Fuse from 'fuse.js';
-import { Search, PackageOpen, Settings } from 'lucide-react';
+import { Search, PackageOpen, Settings, RefreshCw } from 'lucide-react';
+import { syncEngine } from '../services/sync';
 import { useToast } from '../context/ToastContext';
 import { apiClient } from '../api/client';
 import { db } from '../db/schema';
@@ -14,7 +15,9 @@ import { ProductSkeleton } from '../components/ProductSkeleton';
 
 export const ProductsScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { showCartToast } = useToast();
+  const queryClient = useQueryClient();
+  const { showCartToast, showToast } = useToast();
+  const [isSyncing, setIsSyncing] = useState(false);
   const [searchInput, setSearchInput] = useState<string>('');
   const [debouncedQuery, setDebouncedQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -33,28 +36,30 @@ export const ProductsScreen: React.FC = () => {
     queryKey: ['catalogue-products'],
     queryFn: async () => {
       try {
-        const catRes = await apiClient<{ results?: any[]; data?: any[] } | any[]>('/categories/');
+        const catRes = await apiClient<{ results?: any[]; data?: any[] } | any[]>('/categories/?page_size=100');
         const catItems = Array.isArray(catRes) ? catRes : catRes.results || catRes.data || [];
         if (catItems.length > 0) {
           await db.transaction('rw', db.categories, async () => {
-            for (const cat of catItems) {
-              await db.categories.put({
+            await db.categories.clear();
+            await db.categories.bulkPut(
+              catItems.map((cat) => ({
                 id: cat.id,
                 name: cat.name,
                 slug: cat.slug || '',
                 is_active: cat.is_active ?? true,
                 updated_at: cat.updated_at || new Date().toISOString(),
-              });
-            }
+              }))
+            );
           });
         }
 
-        const prodRes = await apiClient<{ results?: any[]; data?: any[] } | any[]>('/products/');
+        const prodRes = await apiClient<{ results?: any[]; data?: any[] } | any[]>('/products/?page_size=500');
         const prodItems = Array.isArray(prodRes) ? prodRes : prodRes.results || prodRes.data || [];
         if (prodItems.length > 0) {
           await db.transaction('rw', db.products, async () => {
-            for (const prod of prodItems) {
-              await db.products.put({
+            await db.products.clear();
+            await db.products.bulkPut(
+              prodItems.map((prod) => ({
                 id: prod.id,
                 name: prod.name,
                 category: typeof prod.category === 'object' ? prod.category?.id : prod.category,
@@ -67,8 +72,8 @@ export const ProductsScreen: React.FC = () => {
                 is_active: prod.is_active ?? true,
                 created_at: prod.created_at || new Date().toISOString(),
                 updated_at: prod.updated_at || new Date().toISOString(),
-              });
-            }
+              }))
+            );
           });
         }
         return { success: true };
@@ -174,21 +179,49 @@ export const ProductsScreen: React.FC = () => {
 
   const isInitialLoading = isNetworkLoading && (!allDexieProducts || allDexieProducts.length === 0);
 
-  return (
-    <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] md:pb-8 max-w-lg md:max-w-7xl mx-auto w-full px-4 md:px-8 animate-fade-in">
-      {/* Top Header */}
-      <AppHeader title="Products Catalogue" subtitle="Instant lookup, wholesale pricing & quick billing" />
+  const handleManualSync = async () => {
+    if (isSyncing) return;
+    setIsSyncing(true);
+    try {
+      await syncEngine.syncNow();
+      await queryClient.invalidateQueries({ queryKey: ['catalogue-products'] });
+      showToast('Synced!');
+    } catch {
+      showToast('Sync failed');
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
-      {/* Search Input Bar (Molded Inset Pill) */}
-      <div className="mt-2 mb-3 md:mt-4 md:mb-4">
-        <NeuInput
-          radius="full"
-          icon={<Search size={16} />}
-          placeholder="Search products, aliases (e.g. vim, gf)..."
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-        />
-      </div>
+  return (
+    <>
+      <div className="flex-1 flex flex-col pb-[calc(env(safe-area-inset-bottom)+7rem)] md:pb-8 max-w-lg md:max-w-7xl mx-auto w-full px-4 md:px-8 animate-fade-in">
+        {/* Top Header */}
+        <AppHeader title="Products Catalogue" subtitle="Instant lookup, wholesale pricing & quick billing" />
+
+        {/* Search Input Bar + Fast Sync Button */}
+        <div className="mt-2 mb-3 md:mt-4 md:mb-4 flex items-center gap-2">
+          <div className="flex-1 min-w-0">
+            <NeuInput
+              radius="full"
+              icon={<Search size={16} />}
+              placeholder="Search products, aliases (e.g. vim, gf)..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleManualSync}
+            disabled={isSyncing}
+            title="Sync & Refresh Catalogue"
+            aria-label="Sync & Refresh Catalogue"
+            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-[var(--surface-base)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)] active:scale-95 transition-all"
+            style={{ boxShadow: 'var(--shadow-raised)' }}
+          >
+            <RefreshCw size={16} className={isSyncing ? 'animate-spin text-[var(--accent-primary)]' : ''} />
+          </button>
+        </div>
 
       {/* Category Chips Row (Horizontal Scroll with Clean Spacing) */}
       <div className="flex items-center gap-2.5 overflow-x-auto py-2.5 mb-3 md:mb-5 px-1 no-scrollbar md:flex-wrap">
@@ -251,18 +284,19 @@ export const ProductsScreen: React.FC = () => {
           </div>
         )}
       </div>
+      </div>
 
-      {/* Tiny floating Manage button on bottom-right (mobile & quick access) */}
+      {/* Tiny floating Manage button on bottom-right (mobile & quick access, outside transform parent) */}
       <button
         type="button"
         onClick={() => navigate('/manage')}
         title="Manage Products"
         aria-label="Manage Products"
-        className="md:hidden fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+7.25rem)] z-40 w-10 h-10 rounded-full flex items-center justify-center bg-[var(--surface-base)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)] active:scale-95 transition-all border border-white/30 dark:border-black/30"
+        className="md:hidden fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+7.25rem)] z-40 w-11 h-11 rounded-full flex items-center justify-center bg-[var(--surface-base)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)] active:scale-95 transition-all border border-white/30 dark:border-black/30"
         style={{ boxShadow: 'var(--shadow-raised-lg)' }}
       >
-        <Settings size={18} />
+        <Settings size={19} />
       </button>
-    </div>
+    </>
   );
 };
