@@ -1,0 +1,166 @@
+name,category,current_price,unit,aliases,is_active
+138-1 ₹350,Tobacco,350,Box,138-1;138;138 tobacco;138 tambaku,true
+20-20 12 ₹5,Biscuit,54,Packet,20-20 12;20-20;2020;parle 20-20,true
+30 Number 400,Bidi,360,Packet,30 number;30 no bidi;30 no,true
+300-1 ₹190,Tobacco,190,Box,300-1;300;300 tobacco;300 tambaku,true
+3000-1 ₹80,Tobacco,80,Box,3000-1;3000;3000 tobacco;3000 tambaku,true
+47 Bada Dibba ₹1,Tobacco,850,Box,47 bada dibba;47 dibba;47 mota dibba;47 tobacco,true
+47-1 ₹60,Tobacco,60,Box,47-1;47;47 tobacco;47 tambaku,true
+Alsi ₹1,Mukhvas,35,Packet,alsi;alsi mukhvas;flaxseed,true
+American Club ₹25,Cigarette,250,Box,american club;american;club cigarette,true
+Anmol ₹6,Tobacco,110,Packet,anmol;anmol tobacco;anmol tambaku,true
+Appu Bidi ₹5,Bidi,80,Packet,appu bidi;appu;appu 5,true
+Appu Bidi ₹10,Bidi,80,Packet,appu bidi;appu;appu 10,true
+B 10 ₹1,Cigarette,5,Packet,b 10;b10;b-10,true
+Baba Ilaichi ₹2,Mukhvas,90,Packet,baba ilaichi;baba elaichi;ilaichi;elaichi,true
+Baba Navratan ₹5,Pan Masala,175,Packet,baba navratan;navratan;baba 5,true
+Baba Supari ₹2,Supari Mithi,100,Packet,baba supari;baba;baba mithi supari,true
+Babu Jada 1,Chuna,40,Packet,babu jada;babu chuna;choona,true
+Babu Parcel 1,Chuna,10,Packet,babu parcel;babu chuna,true
+Babu Parcel 20,Chuna,150,Packet,babu 20;babu parcel 20,true
+Banarasi ₹40,Tobacco,40,Box,banarasi;banarasi tobacco;banarasi tambaku,true
+Bangali Bidi ₹10,Bidi,175,Packet,bangali bidi;bangali;bengali bidi,true
+Black Crush,Cigarette,85,Packet,black;crush black,true
+Black Filter,Cigarette,260,Box,black cigarette;black filter,true
+Bobby Moti 1,Soap,460,Box,bobby moti;bobby sabu,true
+Bobby Moti 12,Soap,110,Packet,bobby moti;bobby 12,true
+Bobby Nani 1,Soap,460,Box,bobby nani;bobby choti,true
+Bobby Nani 12,Soap,100,Packet,bobby nani 12;bobby choti 12,true
+Boomer,Jar,165,Jar,boomer jar;boomer gum,true
+Bounce Chocolate 12,Biscuit,54,Packet,bounce choco;bounce chocolate,true
+Bounce Orange 12,Biscuit,54,Packet,bounce orange;bounce,true
+Bourbon 20,Biscuit,180,Packet,bourbon;bourbon biscuit,true
+Bristol,Cigarette,85,Packet,bristol cigarette,true
+Budhalal,Tobacco,140,Packet,budhalal tambaku;budhalal tobacco,true
+Cavender,Cigarette,95,Packet,cavenders;cavender cigarette,true
+Center Fresh,Jar,200,Jar,centerfresh;center fresh jar,true
+Chalu Tambaku 500 ₹1,Tobacco,200,Packet,chalu tambaku 500;chalu tambaku;chalu tobacco,true
+Chameli Machis ₹2,Machis,130,Packet,chameli machis;chameli;machis;matchbox,true
+Chamunda 1,Chuna,20,Packet,chamunda;chamunda chuna,true
+Chamunda Patla 1,Chuna,10,Packet,chamunda patla;patla chuna,true
+Charbhai 500,Bidi,510,Packet,charbhai;char bhai bidi,true
+China Dibba Mota,Chuna,30,Box,china dibba;chuna dibba mota,true
+Chocolate 1 ₹1,Jar,70,Jar,chocolate 1;chocolate jar 1;choco 1,true
+Chocolate 12,Biscuit,54,Packet,chocolate biscuit;choco 12,true
+Chocolate 2 ₹2,Jar,80,Jar,chocolate 2;chocolate jar 2;choco 2,true
+Chokdi,Cigarette,110,Packet,chokdi cigarette,true
+Chokdi Nani,Cigarette,85,Packet,chokdi choti;chokdi nani,true
+Chuna Dibba Nani,Chuna,10,Box,chuna dibba;choona dibba nani,true
+Chuna Tube,Chuna,10,Tube,choona tube;chuna,true
+Classic,Cigarette,450,Box,classic cigarette,true
+Connect,Cigarette,390,Box,connect cigarette,true
+Crush Nani,Cigarette,85,Packet,crush;crush choti,true
+Crush White,Cigarette,110,Packet,crush;white crush,true
+Desai 500,Bidi,530,Packet,desai;desai bidi,true
+Dettol 1 ₹185,Soap,175,Box,dettol 1;dettol;dettol soap,true
+Dettol-4 ₹10,Soap,36,Packet,dettol-4;dettol 4;dettol 10,true
+Dilbag ₹5,Pan Masala,130,Packet,dilbag;dilbagh;dilbag 5,true
+Dillagi ₹1,Supari Mithi,50,Packet,dillagi;dillagi supari;dillagi 1,true
+Director ₹5,Pan Masala,240,Packet,director;director 5;director masala,true
+Director ₹10,Pan Masala,340,Packet,director;director 10;director masala,true
+Dost ₹5,Supari Mithi,50,Packet,dost;dost 5;dost supari,true
+Dost ₹2,Supari Mithi,50,Packet,dost;dost 2;dost supari,true
+Eclair ₹1,Jar,190,Jar,eclair;eclairs;eclair jar,true
+Eno 1 ₹10,Packet,52,Packet,eno 1;eno;eno packet,true
+Filter Bidi 1 ₹10,Bidi,175,Packet,filter bidi 1;filter bidi,true
+Ganesh 1,Chuna,10,Packet,ganesh;ganesh chuna,true
+Ganesh 12,Chuna,90,Packet,ganesh 12;ganesh chuna 12,true
+Ganesh Masala ₹5,Pan Masala,205,Packet,ganesh masala;ganesh;ganesh pan masala,true
+Gautam ₹5,Tobacco,70,Packet,gautam;gautam tambaku;gautam tobacco,true
+Gold Lite,Cigarette,225,Box,gold light;goldflake light,true
+Gold Moti,Cigarette,225,Box,gold flake moti;gold badi,true
+Gold Nani,Cigarette,125,Packet,gold flake nani;gold choti,true
+Gold Stake,Cigarette,20,Packet,goldflake;gold stake,true
+Good Day 12 ₹5,Biscuit,54,Packet,good day 12;goodday;good day 5,true
+Good Day Bade 12 ₹10,Biscuit,108,Packet,good day bade 12;goodday bade;good day 10,true
+Gulkand 1 ₹100,Tobacco,100,Box,gulkand 1;gulkand;gulkand tobacco,true
+Happy Happy 24 ₹5,Biscuit,108,Packet,happy happy 24;happy happy;happy biscuit,true
+Happydent 1 ₹1,Jar,190,Jar,happydent 1;happydent;happydent jar,true
+Imli 1 ₹1,Jar,100,Jar,imli 1;imli;imli candy;imli jar,true
+Indimint 1,Cigarette,120,Packet,indimint;indi mint,true
+Jagat 1 ₹1,Tobacco,110,Packet,jagat 1;jagat;jagat tambaku,true
+Jaljira 1 ₹1,Mukhvas,40,Packet,jaljira 1;jaljira;jaljeera,true
+Jimjam 12,Biscuit,108,Packet,jim jam;jimjam,true
+Jivraj Nani 500,Bidi,420,Packet,jivraj nani;jivraj bidi,true
+Kagaj 1 ₹1,Tobacco,40,Packet,kagaj 1;kagaj;kagaz tambaku,true
+Kala Majdur 500,Bidi,290,Packet,kala majdur;kala mazdoor bidi,true
+Kapila Machis 10 ₹1,Machis,80,Packet,kapila machis 10;kapila;kapila machis;matchbox,true
+Krack jack 24,Biscuit,108,Packet,krackjack;crackjack,true
+Lal Majdur 500,Bidi,290,Packet,lal majdur;lal mazdoor bidi,true
+Laxmi Kanpuri 1 ₹80,Tobacco,80,Box,laxmi kanpuri 1;laxmi kanpuri;kanpuri tobacco,true
+Lifeboy 4 ₹10,Soap,36,Packet,lifeboy 4;lifebuoy;lifeboy 10,true
+Lighter 1 ₹10,Cigarette,10,Piece,lighter 1;lighter;gas lighter,true
+Lungar Moti 500,Bidi,600,Packet,lungar moti;langar moti bidi,true
+Lungar Nani 500,Bidi,560,Packet,lungar nani;langar nani bidi,true
+Lux 4 ₹10,Soap,36,Packet,lux 4;lux;lux 10,true
+M Tobacco/ M Tambaku ₹10,Pan Masala,520,Packet,m tobacco/ m tambaku;m tobacco;m tambaku;m masala,true
+Magic Chocolate 12 ₹5,Biscuit,54,Packet,magic chocolate 12;magic choco;magic chocolate,true
+Magic Orange 12 ₹5,Biscuit,54,Packet,magic orange 12;magic orange,true
+Marigold 12 ₹5,Biscuit,54,Packet,marigold 12;marie gold;marigold 5,true
+Marigold Bade 12 ₹10,Biscuit,108,Packet,marigold bade 12;marie gold bade;marigold 10,true
+Marlboro Hard 1,Cigarette,450,Box,marlboro hard;marlboro red,true
+Marlboro Lite 1,Cigarette,450,Box,marlboro light;marlboro lite,true
+Melody 1 ₹1,Jar,45,Jar,melody 1;melody;melody jar,true
+Mild 1,Cigarette,450,Box,mild;classic mild,true
+Mira Chips 1 ₹1,Tobacco,85,Packet,mira chips 1;mira chips;meera chips,true
+Miraj 1 ₹10,Tobacco,170,Packet,miraj 1;miraj;miraj tambaku,true
+Mixpod 1,Cigarette,225,Box,mixpod;mix pod,true
+Mobile Chuna 1 ₹1,Chuna,15,Packet,mobile chuna 1;mobile chuna;mobile choona,true
+Mobile Chuna 12,Chuna,140,Packet,mobile chuna 12,true
+Moms Magic 12 ₹5,Biscuit,54,Packet,moms magic 12;moms magic;mom magic,true
+Monaco 30 ₹5,Biscuit,130,Packet,monaco 30;monaco;monaco biscuit,true
+Moti Advance 1,Cigarette,450,Box,moti advance;marlboro advance,true
+Nani Advance 1,Cigarette,120,Packet,nani advance;choti advance,true
+Nani Telephone 500,Bidi,420,Packet,nani telephone;telephone bidi,true
+Nilons Cherry 800gm,Mukhvas,130,Packet,nilons cherry;cherry 800gm,true
+Nirma 5,Soap,100,Packet,nirma;nirma soap,true
+No 1 Chandan 10 ₹10,Soap,36,Packet,no 1 chandan 10;godrej no 1 chandan;chandan 10,true
+No 1 Chandan 5 ₹25,Soap,120,Packet,no 1 chandan 5;godrej no 1 chandan 25;chandan 5,true
+No 1 Lemon 4 ₹10,Soap,36,Packet,no 1 lemon 4;godrej no 1 lemon;lemon 10,true
+No 1 Lemon 5 ₹25,Soap,120,Packet,no 1 lemon 5;godrej no 1 lemon 25;lemon 5,true
+Orange 12 ₹5,Biscuit,54,Packet,orange 12;orange biscuit;orange 5,true
+Oreo 12 ₹10,Biscuit,108,Packet,oreo 12;oreo;oreo 10,true
+Pan Parag 1 ₹5,Pan Masala,125,Packet,pan parag 1;pan parag;panparag 5,true
+Panrasna Lovely Moti 1 ₹1,Tobacco,79,Packet,panrasna lovely moti 1;panrasna moti;lovely moti,true
+Panrasna Lovely Nani 1 ₹1,Tobacco,46,Packet,panrasna lovely nani 1;panrasna nani;lovely nani,true
+Parle G 24 ₹5,Biscuit,108,Packet,parle g 24;parle g;parleg;parle-g 5,true
+Parle G Gold 24 ₹10,Biscuit,220,Packet,parle g gold 24;parle g gold;parleg gold 10,true
+Pass Pass 1 ₹1,Mukhvas,100,Packet,pass pass 1;pass pass;passpass,true
+Pataka 500,Bidi,450,Packet,pataka;pataka bidi,true
+Plastic 1 ₹1,Tobacco,50,Packet,plastic 1;plastic;plastic tambaku,true
+Premchand 200gm,Mukhvas,100,Packet,premchand;premchand mukhvas,true
+Premchand Dhanadal 1 ₹1,Mukhvas,40,Packet,premchand dhanadal 1;dhanadal 1,true
+Premchand Dhanadal 1 ₹0.50,Mukhvas,20,Packet,premchand dhanadal 1;premchand dhanadal 50p;dhanadal 0.50,true
+Pulse 1 ₹1,Jar,140,Jar,pulse 1;pulse;pulse candy;pulse jar,true
+Rajnigandha 1 ₹20,Pan Masala,940,Packet,rajnigandha 1;rajnigandha 20;rajni 20,true
+Rajnigandha 1 ₹10,Pan Masala,460,Packet,rajnigandha 1;rajnigandha 10;rajni 10,true
+Rajshree 1 ₹20,Pan Masala,250,Packet,rajshree 1;rajshree 20;rajashree 20,true
+Rajshree 1 ₹60,Pan Masala,380,Packet,rajshree 1;rajshree 60;rajashree 60,true
+Rajshree 1 ₹40,Pan Masala,340,Packet,rajshree 1;rajshree 40;rajashree 40,true
+Rajshree 1 ₹5,Pan Masala,130,Packet,rajshree 1;rajshree 5;rajashree 5,true
+RMD 1 ₹10,Pan Masala,480,Packet,rmd 1;rmd;rmd 10;manikchand,true
+Santoor 10,Soap,36,Packet,santoor;santoor soap,true
+Shikhar ₹5,Pan Masala,135,Packet,shikhar;shikhar 5;shikhar masala,true
+Shivaji 500,Bidi,510,Packet,shivaji;shivaji bidi,true
+Signature ₹5,Pan Masala,255,Packet,signature;signature 5;signature masala,true
+Signature ₹10,Pan Masala,340,Packet,signature;signature 10;signature masala,true
+Silver ₹5,Pan Masala,130,Packet,silver;silver masala,true
+Special Bidi 500,Bidi,510,Packet,special bidi,true
+Supari 1kg,Supari Kacchi,800,Packet,supari;kacchi supari;1kg supari,true
+Surf Excel 12,Soap,108,Packet,surf excel;surf soap,true
+Swar Supari ₹1,Supari Mithi,50,Packet,swar supari;swar;swar mithi supari,true
+Tansen ₹20,Pan Masala,200,Packet,tansen;tansen 20;tansen blues,true
+Tansen ₹5,Pan Masala,220,Packet,tansen;tansen 5;tansen blues,true
+Tansen ₹10,Pan Masala,220,Packet,tansen;tansen 10;tansen blues,true
+Tiger 24,Biscuit,108,Packet,tiger;tiger biscuit,true
+Tikdi Kathha ₹1,Tobacco,40,Packet,tikdi kathha;tikdi kattha;kathha,true
+Variyali 200gm,Mukhvas,170,Packet,variyali;saunf;variyali 200,true
+Viks,Jar,175,Jar,vicks;viks jar;vicks candy,true
+Vimal ₹10,Pan Masala,180,Packet,vimal;vim;vimal 10;kesar 10,true
+Vimal ₹50,Pan Masala,450,Packet,vimal;vim;vimal 50;kesar 50,true
+Vimal ₹20,Pan Masala,180,Packet,vimal;vim;vimal 20;kesar 20,true
+Vimal ₹5,Pan Masala,125,Packet,vimal;vim;vimal 5;kesar 5,true
+Wills,Cigarette,120,Packet,wills cigarette;wills navy cut,true
+Yug 1,Soap,250,Box,yug;yug soap,true
+Yug 12,Soap,70,Packet,yug 12;yug soap 12,true
+Zafri / Jafri ₹5,Pan Masala,145,Packet,zafri / jafri;zafri;jafri;zafri 5,true

@@ -5,6 +5,12 @@ import {
   CupSoda,
   Cookie,
   Package,
+  Flame,
+  Droplets,
+  Candy,
+  Leaf,
+  Nut,
+  Box,
 } from 'lucide-react';
 import { NeuSurface } from './neu';
 
@@ -39,21 +45,39 @@ export const ProductImage: React.FC<ProductImageProps> = ({
 
   const getIcon = () => {
     const cat = categoryName.toLowerCase();
-    const name = productName.toLowerCase();
+    const iconSize = size === 'grid' ? 32 : 24;
 
-    if (cat.includes('cigarette') || name.includes('gold flake') || name.includes('cigarette')) {
-      return <Cigarette className="text-[var(--accent-primary)]" size={size === 'grid' ? 32 : 24} />;
+    if (cat.includes('cigarette') || cat.includes('bidi')) {
+      return <Cigarette className="text-[var(--accent-primary)]" size={iconSize} />;
     }
-    if (cat.includes('cold drink') || cat.includes('beverage') || name.includes('pepsi') || name.includes('bottle')) {
-      return <CupSoda className="text-[var(--accent-danger)]" size={size === 'grid' ? 32 : 24} />;
+    if (cat.includes('cold drink') || cat.includes('beverage')) {
+      return <CupSoda className="text-[var(--accent-danger)]" size={iconSize} />;
     }
-    if (cat.includes('biscuit') || cat.includes('bakery') || name.includes('parle')) {
-      return <Cookie className="text-[var(--accent-warning)]" size={size === 'grid' ? 32 : 24} />;
+    if (cat.includes('biscuit') || cat.includes('bakery')) {
+      return <Cookie className="text-[var(--accent-warning)]" size={iconSize} />;
     }
-    if (cat.includes('pan masala') || cat.includes('tobacco') || name.includes('vimal') || name.includes('rajnigandha')) {
-      return <Sparkles className="text-[var(--accent-success)]" size={size === 'grid' ? 32 : 24} />;
+    if (cat.includes('pan masala')) {
+      return <Sparkles className="text-[var(--accent-success)]" size={iconSize} />;
     }
-    return <Package className="text-[var(--text-secondary)]" size={size === 'grid' ? 32 : 24} />;
+    if (cat.includes('tobacco') || cat.includes('mukhvas')) {
+      return <Leaf className="text-[var(--accent-success)]" size={iconSize} />;
+    }
+    if (cat.includes('supari')) {
+      return <Nut className="text-[var(--accent-warning)]" size={iconSize} />;
+    }
+    if (cat.includes('chuna') || cat.includes('soap')) {
+      return <Droplets className="text-[var(--accent-primary)]" size={iconSize} />;
+    }
+    if (cat.includes('jar')) {
+      return <Candy className="text-[var(--accent-danger)]" size={iconSize} />;
+    }
+    if (cat.includes('machis')) {
+      return <Flame className="text-[var(--accent-warning)]" size={iconSize} />;
+    }
+    if (cat.includes('packet')) {
+      return <Box className="text-[var(--text-secondary)]" size={iconSize} />;
+    }
+    return <Package className="text-[var(--text-secondary)]" size={iconSize} />;
   };
 
   if (image) {
