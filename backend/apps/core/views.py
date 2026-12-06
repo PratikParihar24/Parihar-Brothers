@@ -49,10 +49,10 @@ class AppVersionView(APIView):
     def get(self, request, *args, **kwargs):
         return Response(
             {
-                "latest_version": "1.5.0",
-                "version_code": 6,
+                "latest_version": "1.6.0",
+                "version_code": 7,
                 "apk_url": "https://github.com/PratikParihar24/Parihar-Brothers/releases/latest/download/parihar-brothers.apk",
-                "release_notes": "Past Bills & Khata UI formatting fixes, and restored category icons.",
+                "release_notes": "Single-line Daily Business tiles/headers, and Khata Activity Log in 3-dot menu.",
             },
             status=status.HTTP_200_OK,
         )

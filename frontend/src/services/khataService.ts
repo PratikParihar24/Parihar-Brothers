@@ -1,5 +1,49 @@
-import { apiClient } from '../api/client';
+import { apiClient, getStoredUser } from '../api/client';
 import { db, type DbKhataCustomer, type DbKhataEntry } from '../db/schema';
+
+export interface KhataActivityLog {
+  id: string;
+  customerId: string;
+  date: string;
+  timestamp: string;
+  user: string;
+  source: 'Bill' | 'Payment' | 'Manual';
+  billAmount: string;
+  paidAmount: string;
+  notes?: string;
+}
+
+const LOGS_STORAGE_KEY = 'pb_khata_logs';
+
+export const getKhataLogs = (customerId: string): KhataActivityLog[] => {
+  try {
+    const raw = localStorage.getItem(LOGS_STORAGE_KEY);
+    if (!raw) return [];
+    const all: KhataActivityLog[] = JSON.parse(raw);
+    return all
+      .filter((l) => l.customerId === customerId)
+      .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  } catch {
+    return [];
+  }
+};
+
+const appendKhataLog = (log: Omit<KhataActivityLog, 'id' | 'timestamp' | 'user'>) => {
+  try {
+    const raw = localStorage.getItem(LOGS_STORAGE_KEY);
+    const all: KhataActivityLog[] = raw ? JSON.parse(raw) : [];
+    const user = getStoredUser();
+    all.push({
+      ...log,
+      id: crypto.randomUUID(),
+      timestamp: new Date().toISOString(),
+      user: user?.full_name || user?.username || 'Staff',
+    });
+    localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(all));
+  } catch {
+    // Ignore storage quota errors
+  }
+};
 
 export const createKhataCustomer = async (payload: {
   name: string;
@@ -39,6 +83,7 @@ export const saveKhataEntry = async (payload: {
   paid_amount: string;
   notes?: string;
   photo_urls: string[];
+  source?: 'Bill' | 'Payment' | 'Manual';
 }): Promise<DbKhataEntry> => {
   const now = new Date().toISOString();
   const isUpdate = Boolean(payload.id);
@@ -58,6 +103,15 @@ export const saveKhataEntry = async (payload: {
   };
 
   await db.khataEntries.put(entry);
+
+  appendKhataLog({
+    customerId: payload.customer,
+    date: payload.date,
+    source: payload.source || 'Manual',
+    billAmount: entry.bill_amount,
+    paidAmount: entry.paid_amount,
+    notes: entry.notes,
+  });
 
   // Sync to backend in background so UI never freezes on slow/sleeping server
   if (navigator.onLine) {

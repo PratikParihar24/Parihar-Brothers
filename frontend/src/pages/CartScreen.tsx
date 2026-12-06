@@ -548,6 +548,7 @@ export const CartScreen: React.FC = () => {
                         paid_amount: '0',
                         notes: `Bill #${openCart?.id.slice(0, 6).toUpperCase()}`,
                         photo_urls: [],
+                        source: 'Bill',
                       });
                       if (openCart) {
                         setAddedToKhataIds((prev) => ({ ...prev, [openCart.id]: true }));

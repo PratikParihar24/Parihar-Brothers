@@ -18,6 +18,7 @@ import {
   MoreVertical,
   Share2,
   Banknote,
+  History,
 } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { db, type DbKhataCustomer, type DbKhataEntry } from '../db/schema';
@@ -29,6 +30,8 @@ import {
   saveKhataEntry,
   deleteKhataCustomer,
   calculateCustomerDue,
+  getKhataLogs,
+  type KhataActivityLog,
 } from '../services/khataService';
 import { uploadKhataPhoto } from '../services/cloudinaryService';
 import { formatLocalDate } from '../services/dailyBusinessService';
@@ -50,6 +53,8 @@ export const KhataScreen: React.FC = () => {
   const [openMenuCustomerId, setOpenMenuCustomerId] = useState<string | null>(null);
   const [quickPayCustomer, setQuickPayCustomer] = useState<DbKhataCustomer | null>(null);
   const [quickPayAmount, setQuickPayAmount] = useState('');
+  const [logModalCustomer, setLogModalCustomer] = useState<DbKhataCustomer | null>(null);
+  const [customerLogs, setCustomerLogs] = useState<KhataActivityLog[]>([]);
 
   React.useEffect(() => {
     if (!openMenuCustomerId) return;
@@ -354,6 +359,18 @@ export const KhataScreen: React.FC = () => {
                           className="absolute right-0 top-8 z-30 w-40 rounded-xl bg-[var(--surface-base)] border border-black/10 dark:border-white/10 py-1 shadow-lg"
                           style={{ boxShadow: 'var(--shadow-raised-lg)' }}
                         >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuCustomerId(null);
+                              setCustomerLogs(getKhataLogs(customer.id));
+                              setLogModalCustomer(customer);
+                            }}
+                            className="w-full px-3 py-2 text-left text-xs font-bold text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
+                          >
+                            <History size={13} />
+                            <span>View Log</span>
+                          </button>
                           <button
                             type="button"
                             onClick={() => {
@@ -707,6 +724,7 @@ export const KhataScreen: React.FC = () => {
                   paid_amount: quickPayAmount,
                   notes: 'Payment received',
                   photo_urls: [],
+                  source: 'Payment',
                 });
                 showToast(`Recorded ₹${quickPayAmount} payment`);
                 setQuickPayCustomer(null);
@@ -728,6 +746,75 @@ export const KhataScreen: React.FC = () => {
                 Save Payment
               </NeuButton>
             </form>
+          </NeuSurface>
+        </div>
+      )}
+
+      {/* Khata Activity Log Modal */}
+      {logModalCustomer && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 pb-28 md:pb-4 bg-black/40 backdrop-blur-xs">
+          <NeuSurface variant="raised-lg" radius="lg" className="w-full max-w-md p-5 max-h-[75vh] flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-sm font-extrabold text-[var(--text-hero)] flex items-center gap-2">
+                  <History size={16} className="text-[var(--accent-primary)]" />
+                  <span>{logModalCustomer.name} — Activity Log</span>
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLogModalCustomer(null)}
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+              {customerLogs.length === 0 ? (
+                <p className="text-xs text-[var(--text-secondary)] text-center py-6">
+                  No activity logged yet for this customer.
+                </p>
+              ) : (
+                customerLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="p-2.5 rounded-xl bg-[var(--surface-base)] border border-black/5 dark:border-white/5 text-xs space-y-1"
+                    style={{ boxShadow: 'var(--shadow-subtle)' }}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-[var(--text-hero)]">
+                        {log.date} •{' '}
+                        {new Date(log.timestamp).toLocaleTimeString('en-IN', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                      <span
+                        className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                          log.source === 'Bill'
+                            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-400'
+                            : log.source === 'Payment'
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                        }`}
+                      >
+                        {log.source}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                      <span>
+                        Bill: <strong className="text-[var(--text-primary)]">₹{log.billAmount}</strong> | Paid:{' '}
+                        <strong className="text-[var(--accent-success)]">₹{log.paidAmount}</strong>
+                      </span>
+                      <span className="font-semibold">by {log.user}</span>
+                    </div>
+                    {log.notes && (
+                      <p className="text-[10px] text-[var(--text-secondary)] italic">{log.notes}</p>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
           </NeuSurface>
         </div>
       )}

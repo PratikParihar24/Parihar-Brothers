@@ -209,8 +209,8 @@ export const DailyScreen: React.FC = () => {
                 onClick={() => setSalesCollapsed((v) => !v)}
                 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
-                <Receipt size={13} className="text-[var(--accent-success)]" />
-                <span>Today's Sales ({salesList.length})</span>
+                <Receipt size={13} className="text-[var(--accent-success)] shrink-0" />
+                <span className="whitespace-nowrap">Today's Sales ({salesList.length})</span>
                 {salesCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
               </button>
 
@@ -249,7 +249,7 @@ export const DailyScreen: React.FC = () => {
               )}
             </div>
 
-            <span className="text-xs font-bold text-[var(--accent-success)]">
+            <span className="text-xs font-bold text-[var(--accent-success)] whitespace-nowrap shrink-0">
               +₹{formatNumberClean(currentSummary.totalSales)}
             </span>
           </div>
@@ -299,8 +299,8 @@ export const DailyScreen: React.FC = () => {
                 onClick={() => setExpensesCollapsed((v) => !v)}
                 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
-                <ShoppingBag size={13} className="text-[var(--accent-danger)]" />
-                <span>Today's Expenses ({expensesList.length})</span>
+                <ShoppingBag size={13} className="text-[var(--accent-danger)] shrink-0" />
+                <span className="whitespace-nowrap">Today's Expenses ({expensesList.length})</span>
                 {expensesCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
               </button>
 
@@ -339,7 +339,7 @@ export const DailyScreen: React.FC = () => {
               )}
             </div>
 
-            <span className="text-xs font-bold text-[var(--accent-danger)]">
+            <span className="text-xs font-bold text-[var(--accent-danger)] whitespace-nowrap shrink-0">
               -₹{formatNumberClean(currentSummary.totalExpenses)}
             </span>
           </div>

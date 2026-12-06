@@ -51,7 +51,7 @@ export const EntryRow: React.FC<EntryRowProps> = ({
         {/* Top: Price and Edit icon on top-right */}
         <div className="flex items-start justify-between gap-1">
           <span
-            className={`text-sm font-extrabold tracking-tight leading-none ${
+            className={`text-sm font-extrabold tracking-tight leading-none whitespace-nowrap ${
               isSale ? 'text-[var(--accent-success)]' : 'text-[var(--accent-danger)]'
             }`}
           >
