@@ -312,7 +312,7 @@ export const KhataScreen: React.FC = () => {
                 {/* Header: Name + Total Due */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="text-sm font-extrabold text-[var(--text-hero)] truncate">
+                    <h3 className="text-base md:text-lg font-extrabold text-[var(--text-hero)] truncate">
                       {customer.name}
                     </h3>
                     {customer.phone && (

@@ -15,7 +15,6 @@ interface AppHeaderProps {
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
   title = 'Parihar Brothers',
-  subtitle,
   showBrandLogo = true,
 }) => {
   const { theme, toggleTheme } = useThemeStore();

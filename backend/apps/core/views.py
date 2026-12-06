@@ -49,10 +49,10 @@ class AppVersionView(APIView):
     def get(self, request, *args, **kwargs):
         return Response(
             {
-                "latest_version": "1.3.0",
-                "version_code": 4,
+                "latest_version": "1.4.0",
+                "version_code": 5,
                 "apk_url": "https://github.com/PratikParihar24/Parihar-Brothers/releases/latest/download/parihar-brothers.apk",
-                "release_notes": "PNG bill & daily slip export/share on Android, numbered bill items, and sync fix.",
+                "release_notes": "Past Bills history, one-tap Daily/Khata links, Got Payment, Share Due, and UI polish.",
             },
             status=status.HTTP_200_OK,
         )

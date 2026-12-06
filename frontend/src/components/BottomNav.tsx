@@ -20,16 +20,24 @@ export const BottomNav: React.FC = () => {
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
   useEffect(() => {
+    const isKeyboardInput = (el: HTMLElement | null) => {
+      if (!el) return false;
+      if (el.tagName === 'TEXTAREA') return true;
+      if (el.tagName === 'INPUT') {
+        const type = (el as HTMLInputElement).type;
+        return !['date', 'time', 'datetime-local', 'checkbox', 'radio', 'file', 'range', 'color'].includes(type);
+      }
+      return false;
+    };
+
     const onFocusIn = (e: FocusEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      if (isKeyboardInput(e.target as HTMLElement)) {
         setIsKeyboardOpen(true);
       }
     };
     const onFocusOut = () => {
       setTimeout(() => {
-        const tag = document.activeElement?.tagName;
-        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        if (!isKeyboardInput(document.activeElement as HTMLElement)) {
           setIsKeyboardOpen(false);
         }
       }, 100);

@@ -179,20 +179,20 @@ export const DailyScreen: React.FC = () => {
         <NeuButton
           variant="neutral"
           radius="md"
-          className="py-3 px-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2"
+          className="py-2.5 px-2.5 text-xs md:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
           onClick={() => handleOpenAdd('sale')}
         >
-          <TrendingUp size={16} className="text-[var(--accent-success)]" />
+          <TrendingUp size={15} className="text-[var(--accent-success)] shrink-0" />
           <span>+ Add Sale</span>
         </NeuButton>
 
         <NeuButton
           variant="neutral"
           radius="md"
-          className="py-3 px-3 text-xs md:text-sm font-bold flex items-center justify-center gap-2"
+          className="py-2.5 px-2.5 text-xs md:text-sm font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
           onClick={() => handleOpenAdd('expense')}
         >
-          <TrendingDown size={16} className="text-[var(--accent-danger)]" />
+          <TrendingDown size={15} className="text-[var(--accent-danger)] shrink-0" />
           <span>+ Add Expense</span>
         </NeuButton>
       </div>
