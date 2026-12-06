@@ -152,3 +152,26 @@ Once web deployment on Vercel is verified:
   ```bash
   pg_restore -d "<NEON_DATABASE_URL>" -v parihar_backup_20260822.dump
   ```
+
+
+---
+
+## 📸 Cloudinary & Bulk Product Import (v1.3.0)
+
+### 1. Cloudinary Image Storage (Customer Khata)
+Add these Vite environment variables to `frontend/.env` and **Vercel → Settings → Environment Variables**:
+```env
+VITE_CLOUDINARY_CLOUD_NAME=a93y4je2
+VITE_CLOUDINARY_UPLOAD_PRESET=parihar-brothers
+```
+*(Images are compressed client-side to `1024px` JPEG `0.6` quality before upload, averaging ~100 KB per photo.)*
+
+### 2. Bulk Importing Products to Neon PostgreSQL
+Run from your local machine using Neon's `DATABASE_URL`:
+```powershell
+$env:DATABASE_URL="postgresql://<user>:<password>@<neon-host>/neondb?sslmode=require"
+backend\venv\Scripts\python.exe scripts\import_products_csv.py
+```
+
+### 3. Render Keep-Alive Cron
+`.github/workflows/keep-render-alive.yml` pings `https://parihar-brothers-backend.onrender.com/api/v1/health/` every **10 minutes** (`*/10 * * * *`) to prevent Render free-tier cold starts.

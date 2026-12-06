@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
 import {
   BookOpen,
   Plus,
@@ -14,6 +16,8 @@ import {
   IndianRupee,
   Loader2,
   MoreVertical,
+  Share2,
+  Banknote,
 } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { db, type DbKhataCustomer, type DbKhataEntry } from '../db/schema';
@@ -44,6 +48,8 @@ export const KhataScreen: React.FC = () => {
   const todayStr = formatLocalDate(new Date());
   const [cardDates, setCardDates] = useState<Record<string, string>>({});
   const [openMenuCustomerId, setOpenMenuCustomerId] = useState<string | null>(null);
+  const [quickPayCustomer, setQuickPayCustomer] = useState<DbKhataCustomer | null>(null);
+  const [quickPayAmount, setQuickPayAmount] = useState('');
 
   React.useEffect(() => {
     if (!openMenuCustomerId) return;
@@ -345,9 +351,45 @@ export const KhataScreen: React.FC = () => {
                       </button>
                       {openMenuCustomerId === customer.id && (
                         <div
-                          className="absolute right-0 top-8 z-30 w-36 rounded-xl bg-[var(--surface-base)] border border-black/10 dark:border-white/10 py-1 shadow-lg"
+                          className="absolute right-0 top-8 z-30 w-40 rounded-xl bg-[var(--surface-base)] border border-black/10 dark:border-white/10 py-1 shadow-lg"
                           style={{ boxShadow: 'var(--shadow-raised-lg)' }}
                         >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuCustomerId(null);
+                              setQuickPayAmount('');
+                              setQuickPayCustomer(customer);
+                            }}
+                            className="w-full px-3 py-2 text-left text-xs font-bold text-[var(--accent-success)] hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
+                          >
+                            <Banknote size={13} />
+                            <span>Got Payment</span>
+                          </button>
+                          {totalDue > 0 && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                setOpenMenuCustomerId(null);
+                                const text = `Namaste ${customer.name}, your total pending due at Parihar Brothers is ₹${formatNumberClean(totalDue)}.`;
+                                if (Capacitor.isNativePlatform()) {
+                                  await Share.share({
+                                    title: `Khata Due — ${customer.name}`,
+                                    text,
+                                    dialogTitle: 'Share Due Reminder',
+                                  });
+                                } else if (navigator.share) {
+                                  await navigator.share({ title: `Khata Due — ${customer.name}`, text });
+                                } else {
+                                  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+                                }
+                              }}
+                              className="w-full px-3 py-2 text-left text-xs font-bold text-[var(--accent-primary)] hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
+                            >
+                              <Share2 size={13} />
+                              <span>Share Due</span>
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={async () => {
@@ -629,6 +671,61 @@ export const KhataScreen: React.FC = () => {
                 disabled={isSavingEntry || isUploadingPhoto}
               >
                 {isSavingEntry ? 'Saving...' : 'Save Record'}
+              </NeuButton>
+            </form>
+          </NeuSurface>
+        </div>
+      )}
+
+      {/* Quick Payment Modal */}
+      {quickPayCustomer && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+          <NeuSurface variant="raised-lg" radius="lg" className="w-full max-w-xs p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-extrabold text-[var(--text-hero)]">
+                Got Payment — {quickPayCustomer.name}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setQuickPayCustomer(null)}
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!quickPayAmount || parseFloat(quickPayAmount) <= 0) {
+                  showToast('Enter valid amount');
+                  return;
+                }
+                await saveKhataEntry({
+                  customer: quickPayCustomer.id,
+                  date: todayStr,
+                  bill_amount: '0',
+                  paid_amount: quickPayAmount,
+                  notes: 'Payment received',
+                  photo_urls: [],
+                });
+                showToast(`Recorded ₹${quickPayAmount} payment`);
+                setQuickPayCustomer(null);
+              }}
+              className="space-y-3"
+            >
+              <NeuInput
+                type="number"
+                step="0.01"
+                radius="md"
+                icon={<IndianRupee size={14} />}
+                placeholder="Amount received (₹)"
+                value={quickPayAmount}
+                onChange={(e) => setQuickPayAmount(e.target.value)}
+                autoFocus
+                required
+              />
+              <NeuButton type="submit" variant="primary" radius="md" className="w-full py-2.5 text-xs font-bold">
+                Save Payment
               </NeuButton>
             </form>
           </NeuSurface>

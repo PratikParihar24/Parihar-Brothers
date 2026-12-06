@@ -303,3 +303,20 @@ A shop user must be able to, without technical assistance:
 7. Keep working with zero internet connectivity.
 8. Have offline work sync automatically once online, preserving who created each entry.
 9. Trust that future modules (customers, inventory, analytics, accounting) can be added later without rewriting the current core.
+
+
+---
+
+## 15. V1.3.0 Implemented Extensions
+
+1. **Customer Khata (Due Ledger) (`apps.khata`):**
+   - `KhataCustomer` and `KhataEntry` models with UUID PKs, date-wise `bill_amount`, `paid_amount`, `notes`, and `photo_urls`.
+   - Client-side image compression (`imageCompressionService.ts`) + Cloudinary unsigned upload (`cloudinaryService.ts`) with offline base64 fallback.
+   - Date picker restricted to `<= today`, 3-dot customer menu with click-outside dismissal, and instant non-blocking local-first saves.
+2. **Daily Business Summary Slip (`DailySummaryModal.tsx`):**
+   - 3-column tile blocks for Sales (green) and Expenses (red), prominent date header, and line-by-line balance summary exported as 3× PNG via `@capacitor/filesystem` and `@capacitor/share`.
+3. **Catalogue & Sync Enhancements:**
+   - Full DRF pagination fetch (`fetchAllPages`) for all 165 products across 13 categories, cached locally (`staleTime: Infinity`) with manual Refresh button and 45s `AbortController` timeout.
+   - Frequent-purchase sorting on `ProductsScreen` based on `db.cartItems` history.
+4. **In-App OTA APK Updates:**
+   - `GET /api/v1/app-version/` + `AppUpdateBanner.tsx` for in-place Android APK updates via GitHub Releases.

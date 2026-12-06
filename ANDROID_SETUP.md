@@ -100,3 +100,24 @@ To create an optimized release build for distribution:
 2. Select **APK**, create/select your release keystore.
 3. Choose **release** build variant and destination folder.
 4. Distribute `app-release.apk` to shop tablets and mobile devices.
+
+
+---
+
+## 7. CLI APK Build (Without Android Studio) & In-App Auto-Updates (v1.3.0)
+
+### Building the APK with Eclipse Temurin 21
+Capacitor 8 requires **Java 21**. From the project root in PowerShell:
+```powershell
+npm --prefix frontend run cap:sync
+$env:JAVA_HOME = (Get-ChildItem "C:\Program Files\Eclipse Adoptium\jdk-21*" | Select-Object -First 1).FullName
+cd frontend\android
+.\gradlew.bat assembleDebug --no-daemon
+```
+The output APK is generated at `frontend/android/app/build/outputs/apk/debug/app-debug.apk` (rename to `parihar-brothers.apk` for GitHub Releases).
+
+### In-App Auto-Update Workflow
+1. Bump `versionCode` and `versionName` in `frontend/android/app/build.gradle`.
+2. Update `version_code`, `latest_version`, and `release_notes` in `backend/apps/core/views.py` (`AppVersionView`).
+3. Build `parihar-brothers.apk` and attach it to a new **GitHub Release**.
+4. Installed apps check `GET /api/v1/app-version/` on launch via `AppUpdateBanner.tsx` and prompt users to download and install in-place without losing IndexedDB data.

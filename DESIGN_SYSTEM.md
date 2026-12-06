@@ -154,3 +154,17 @@ Structure:
 
 - Manage screen detailed visual treatment — not yet shown in reference mockups, should follow the same token system by default unless specified otherwise
 - Exact success/error toast/snackbar styling (to be defined during build if needed, should follow neumorphic + semantic accent rules above)
+
+
+---
+
+## 9. Desktop Responsiveness & Exportable Slips (v1.3.0)
+
+- **Adaptive Desktop Layout (`md:` / `lg:`):**
+  - `BottomNav` hides on `md:`+ viewports (`md:hidden`) and is replaced by `DesktopSidebar` (`w-64 lg:w-72`).
+  - `ProductsScreen` scales from 2 columns (mobile) to 3–5 columns (desktop).
+  - `CartScreen` splits into a 7/5-column layout with a sticky checkout summary.
+  - `DailyScreen` splits Sales and Expenses into a 2-column grid.
+- **Keyboard-Safe Mobile Navigation:** `BottomNav` automatically hides when an `INPUT`, `TEXTAREA`, or `SELECT` is focused so the soft keyboard never pushes it over modals.
+- **Typography:** Base `html` font-size is set to `17px` for comfortable mobile readability.
+- **Exportable Slips (`ReceiptPreviewModal` & `DailySummaryModal`):** Both customer bills and daily business summaries render as 3× crisp PNG images via `html2canvas` with clean `<p>` headers (avoiding `leading-none` pill clipping).

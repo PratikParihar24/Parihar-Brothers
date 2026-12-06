@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { NeuButton, NeuInput, NeuSurface } from './neu';
 import { authApi, getStoredUser, type UserProfile } from '../api/client';
+import { db } from '../db/schema';
 import { getUserInitials } from '../services/dailyBusinessService';
 import { useSyncStatus } from '../hooks/useSyncStatus';
 import { useNavigate } from 'react-router-dom';
@@ -314,23 +315,40 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({ isOpen, onClose }) =
                   {pendingCount > 0 && ` (${pendingCount} pending)`}
                 </p>
               </div>
-              <NeuButton
-                variant={pendingCount > 0 ? 'primary' : 'neutral'}
-                radius="full"
-                className="px-3.5 py-1 text-[11px] font-extrabold shrink-0"
-                onClick={async () => {
-                  try {
-                    await syncNow();
-                    setSaveSuccess('Data synced with cloud!');
-                    setTimeout(() => setSaveSuccess(null), 2500);
-                  } catch (err: any) {
-                    setErrorMessage(err?.message || 'Sync failed.');
-                  }
-                }}
-                disabled={isSyncing || syncState === 'OFFLINE'}
-              >
-                {isSyncing ? 'Syncing...' : 'Force Sync'}
-              </NeuButton>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {pendingCount > 0 && (
+                  <NeuButton
+                    variant="subtle"
+                    radius="full"
+                    className="px-2.5 py-1 text-[10px] font-bold text-[var(--accent-danger)]"
+                    onClick={async () => {
+                      await db.syncOutbox.clear();
+                      setSaveSuccess('Cleared stuck sync queue');
+                      setTimeout(() => setSaveSuccess(null), 2500);
+                    }}
+                    title="Clear stuck offline mutations"
+                  >
+                    Clear Stuck
+                  </NeuButton>
+                )}
+                <NeuButton
+                  variant={pendingCount > 0 ? 'primary' : 'neutral'}
+                  radius="full"
+                  className="px-3.5 py-1 text-[11px] font-extrabold shrink-0"
+                  onClick={async () => {
+                    try {
+                      await syncNow();
+                      setSaveSuccess('Data synced with cloud!');
+                      setTimeout(() => setSaveSuccess(null), 2500);
+                    } catch (err: any) {
+                      setErrorMessage(err?.message || 'Sync failed.');
+                    }
+                  }}
+                  disabled={isSyncing || syncState === 'OFFLINE'}
+                >
+                  {isSyncing ? 'Syncing...' : 'Force Sync'}
+                </NeuButton>
+              </div>
             </div>
           </div>
 

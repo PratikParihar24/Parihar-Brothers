@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-blue?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/version-1.3.0-blue?style=flat-square" alt="Version" />
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Web-green?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/offline-first-orange?style=flat-square" alt="Offline First" />
   <img src="https://img.shields.io/badge/license-Private-lightgrey?style=flat-square" alt="License" />
@@ -189,7 +189,8 @@ cd backend
 
 # Create virtual environment
 python -m venv venv
-venv\Scripts\activate        # Windows
+venv\Scripts\activate
+        # Windows
 # source venv/bin/activate   # macOS/Linux
 
 # Install dependencies
@@ -365,3 +366,14 @@ Built for and with **Parihar Brothers** wholesale trading business.
 <p align="center">
   <sub>Made with care for a family business that needed something simple, fast, and reliable.</sub>
 </p>
+
+
+---
+
+## Recent Updates (v1.1.0 – v1.3.0)
+
+- **Customer Khata (Due Ledger):** Track date-wise bills, payments, and running dues for regular credit customers, with **on-device image compression** (`~100 KB/photo`) and **Cloudinary** cloud storage.
+- **Desktop-Responsive Dashboard:** Adaptive `DesktopSidebar` and multi-column grids (`md:` / `lg:`) for widescreen browsers while keeping the mobile/Android UI untouched.
+- **3× PNG Bill & Daily Slip Export:** Customer bills (with numbered items) and Daily Business Summary slips (3-column tile blocks + red expenses) export as crisp 3× PNG images with native Android Share Sheet support.
+- **165-Product Bulk Catalogue & Frequent-Purchase Sorting:** Loaded via `scripts/import_products_csv.py` with category-based icons and automatic sorting by most frequently purchased items.
+- **In-App APK Auto-Updater & Keep-Alive:** `AppUpdateBanner` checks `/api/v1/app-version/` against `versionCode` and prompts for in-place APK updates via GitHub Releases; GitHub Actions pings `/api/v1/health/` every 10 minutes.

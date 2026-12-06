@@ -54,11 +54,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <h1 className="text-base md:text-xl font-extrabold text-[var(--text-hero)] tracking-tight leading-none truncate">
               {title}
             </h1>
-            {subtitle && (
-              <p className="text-[10px] md:text-xs text-[var(--text-secondary)] font-medium mt-0.5 truncate">
-                {subtitle}
-              </p>
-            )}
           </div>
         </div>
 
