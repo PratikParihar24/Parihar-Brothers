@@ -101,6 +101,12 @@ class Product(SoftDeleteModel):
         verbose_name="Product image",
         help_text="Optional. Used as a visual identifier in the app.",
     )
+    image_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default="",
+        verbose_name="External image URL (Cloudinary)",
+    )
     current_price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
