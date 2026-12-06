@@ -51,6 +51,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "unit_name",
             "current_price",
             "image",
+            "image_url",
             "is_active",
             "aliases",
             "created_at",

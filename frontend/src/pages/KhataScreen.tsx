@@ -412,7 +412,7 @@ export const KhataScreen: React.FC = () => {
 
                 {/* Date Picker inside Card */}
                 <div className="flex items-center gap-2 pt-2 border-t border-black/5 dark:border-white/5">
-                  <div className="relative flex-1">
+                  <div className="relative flex-1 min-w-0">
                     <Calendar
                       size={14}
                       className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] pointer-events-none"
@@ -437,10 +437,10 @@ export const KhataScreen: React.FC = () => {
                   <NeuButton
                     variant="primary"
                     radius="sm"
-                    className="px-3 py-1.5 text-xs font-bold shrink-0"
+                    className="px-2.5 py-1.5 text-[11px] font-bold shrink-0 whitespace-nowrap"
                     onClick={() => openDateModal(customer, selectedDate)}
                   >
-                    {dateEntry ? 'View / Edit' : '+ Add Record'}
+                    {dateEntry ? 'View / Edit' : '+ Record'}
                   </NeuButton>
                 </div>
 
@@ -610,22 +610,22 @@ export const KhataScreen: React.FC = () => {
                     type="button"
                     variant="neutral"
                     radius="md"
-                    className="flex-1 py-2 text-xs font-bold flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2 px-2 text-[11px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
                     onClick={() => cameraInputRef.current?.click()}
                     disabled={isUploadingPhoto}
                   >
-                    <Camera size={14} />
+                    <Camera size={14} className="shrink-0" />
                     <span>Capture Photo</span>
                   </NeuButton>
                   <NeuButton
                     type="button"
                     variant="neutral"
                     radius="md"
-                    className="flex-1 py-2 text-xs font-bold flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2 px-2 text-[11px] font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
                     onClick={() => galleryInputRef.current?.click()}
                     disabled={isUploadingPhoto}
                   >
-                    <ImagePlus size={14} />
+                    <ImagePlus size={14} className="shrink-0" />
                     <span>Import Photo</span>
                   </NeuButton>
                 </div>

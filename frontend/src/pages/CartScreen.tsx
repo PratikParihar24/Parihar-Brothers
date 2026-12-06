@@ -448,8 +448,8 @@ export const CartScreen: React.FC = () => {
 
       {/* Past Bills History Modal */}
       {showPastBills && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <NeuSurface variant="raised-lg" radius="lg" className="w-full max-w-md p-5 max-h-[82vh] flex flex-col gap-3">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 pb-28 md:pb-4 bg-black/40 backdrop-blur-xs">
+          <NeuSurface variant="raised-lg" radius="lg" className="w-full max-w-md p-5 max-h-[75vh] flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-extrabold text-[var(--text-hero)] flex items-center gap-2">
                 <History size={16} className="text-[var(--accent-primary)]" />
