@@ -84,7 +84,7 @@ export const ProductsScreen: React.FC = () => {
                 unit: typeof prod.unit === 'object' ? prod.unit?.id : prod.unit || 1,
                 unit_name: typeof prod.unit === 'object' ? prod.unit?.name : prod.unit_name || 'unit',
                 current_price: prod.current_price?.toString() || '0.00',
-                image: prod.image_url || prod.image || null,
+                image: prod.image || null,
                 aliases: prod.aliases || [],
                 is_active: prod.is_active ?? true,
                 created_at: prod.created_at || new Date().toISOString(),
