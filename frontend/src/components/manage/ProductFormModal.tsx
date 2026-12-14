@@ -7,12 +7,15 @@ import {
   Tag,
   AlertCircle,
   Package,
+  Camera,
+  Upload,
 } from 'lucide-react';
 import { type DbProduct, type DbCategory, type DbUnit } from '../../db/schema';
 import {
   checkDuplicateProductName,
   createCategory,
 } from '../../services/productManagementService';
+import { uploadProductPhoto } from '../../services/cloudinaryService';
 import { NeuSurface, NeuButton, NeuInput } from '../neu';
 import { ConfirmDialog } from './ConfirmDialog';
 
@@ -45,7 +48,9 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
   onSave,
 }) => {
   const isEditing = Boolean(product?.id);
+  const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   // Form State
   const [name, setName] = useState<string>('');
@@ -132,7 +137,7 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
     setIsDirty(true);
   };
 
-  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -141,18 +146,18 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      setError('Image size should be less than 2MB.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setImagePreview(event.target?.result as string);
+    setIsUploadingImage(true);
+    setError(null);
+    try {
+      const res = await uploadProductPhoto(file);
+      setImagePreview(res.url);
       setIsDirty(true);
-      setError(null);
-    };
-    reader.readAsDataURL(file);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to upload image.');
+    } finally {
+      setIsUploadingImage(false);
+      e.target.value = '';
+    }
   };
 
   const handleRemoveImage = () => {
@@ -482,24 +487,47 @@ export const ProductFormModal: React.FC<ProductFormModalProps> = ({
 
                 <div className="flex-1">
                   <input
+                    ref={cameraInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleImageFile}
+                    className="hidden"
+                  />
+                  <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/png,image/jpeg,image/webp"
+                    accept="image/*"
                     onChange={handleImageFile}
                     className="hidden"
                     id="manage-product-image-input"
                   />
-                  <NeuButton
-                    type="button"
-                    variant="neutral"
-                    radius="sm"
-                    className="px-3 py-1.5 text-xs font-semibold"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    {imagePreview ? 'Change Image' : 'Upload Image'}
-                  </NeuButton>
+                  <div className="flex items-center gap-2">
+                    <NeuButton
+                      type="button"
+                      variant="neutral"
+                      radius="sm"
+                      className="px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1"
+                      onClick={() => cameraInputRef.current?.click()}
+                      disabled={isUploadingImage}
+                    >
+                      <Camera size={13} />
+                      <span>{isUploadingImage ? 'Uploading...' : 'Camera'}</span>
+                    </NeuButton>
+                    <NeuButton
+                      type="button"
+                      variant="neutral"
+                      radius="sm"
+                      className="px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploadingImage}
+                    >
+                      <Upload size={13} />
+                      <span>{imagePreview ? 'Change' : 'Upload'}</span>
+                    </NeuButton>
+                  </div>
                   <p className="text-[9px] text-[var(--text-secondary)] mt-1">
-                    PNG, JPG, WebP up to 2MB.
+                    Auto-compressed to ~30KB & synced to all devices.
                   </p>
                 </div>
               </div>

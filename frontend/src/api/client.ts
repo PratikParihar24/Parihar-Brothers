@@ -41,6 +41,22 @@ export const getStoredUser = (): UserProfile | null => {
   }
 };
 
+export const isAdminUser = (): boolean => {
+  const user = getStoredUser();
+  if (!user) return false;
+  const role = (user.role || '').toLowerCase();
+  const uname = (user.username || '').toLowerCase();
+  const fname = (user.full_name || '').toLowerCase();
+  return (
+    role === 'owner' ||
+    role === 'admin' ||
+    uname.includes('akash') ||
+    uname.includes('piyush') ||
+    fname.includes('akash') ||
+    fname.includes('piyush')
+  );
+};
+
 export const apiClient = async <T>(
   endpoint: string,
   options: RequestInit = {}

@@ -49,10 +49,10 @@ class AppVersionView(APIView):
     def get(self, request, *args, **kwargs):
         return Response(
             {
-                "latest_version": "1.6.0",
-                "version_code": 7,
+                "latest_version": "1.7.0",
+                "version_code": 8,
                 "apk_url": "https://github.com/PratikParihar24/Parihar-Brothers/releases/latest/download/parihar-brothers.apk",
-                "release_notes": "Single-line Daily Business tiles/headers, and Khata Activity Log in 3-dot menu.",
+                "release_notes": "Camera + Cloudinary product image sync, and admin overwrite support.",
             },
             status=status.HTTP_200_OK,
         )
